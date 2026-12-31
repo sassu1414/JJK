@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>呪術3D ― 東京呪霊戦線 ―</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#07070d;color:#f2f0ea;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+#scene{position:fixed;inset:0}
+#scene canvas{display:block}
+.panel{background:linear-gradient(160deg,rgba(16,16,28,.94),rgba(10,10,18,.92));border:1px solid rgba(255,70,70,.55);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);box-shadow:0 8px 30px rgba(0,0,0,.6)}
+button{font-family:inherit;cursor:pointer}
+.btn{background:linear-gradient(180deg,#2a2a40,#171724);color:#fff;border:1px solid #565672;padding:10px 14px;font-size:14px;font-weight:700;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,#c81e2b,#7d0d18);border-color:#ff6b6b}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sel{border-color:#ffd34d;background:linear-gradient(180deg,#5a4a12,#332a08);color:#ffe9a8}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}
+#status{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;padding:10px 12px;width:min(270px,58vw)}
+#status .name{font-weight:900;font-size:15px;letter-spacing:.05em}
+#status .grade{color:#ffd34d;font-size:12px;font-weight:700;margin-left:6px}
+.bar{height:12px;background:#26263a;border:1px solid #4a4a66;margin-top:5px;position:relative;overflow:hidden}
+.bar>i{display:block;height:100%;transition:width .25s}
+.bar span{position:absolute;inset:0;font-size:9px;line-height:12px;text-align:center;font-weight:700;text-shadow:0 1px 2px #000}
+#hpFill{background:linear-gradient(90deg,#e63946,#ff7b7b)}
+#ceFill{background:linear-gradient(90deg,#2563eb,#38bdf8)}
+#domFill{background:linear-gradient(90deg,#7c3aed,#e879f9)}
+#money{font-size:12px;margin-top:6px;color:#ffe9a8;font-weight:700}
+#questBox{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;padding:8px 10px;width:min(240px,44vw);text-align:left}
+#minimap{display:block;width:100%;height:auto;background:#0b1020;border:1px solid #3a3a55}
+#questText{font-size:12px;font-weight:700;margin-top:6px;line-height:1.45}
+#questDist{font-size:11px;color:#9fd8ff}
+#bossBar{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(560px,72vw);display:none;text-align:center}
+#bossName{font-weight:900;text-shadow:0 2px 6px #000;font-size:16px}
+#bossBar .bar{height:16px}
+#bossFill{background:linear-gradient(90deg,#991b1b,#ef4444)}
+#prompt{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);padding:8px 16px;font-weight:800;font-size:14px;display:none;white-space:nowrap}
+#toast{position:absolute;left:50%;top:18%;transform:translateX(-50%);padding:10px 20px;font-weight:900;font-size:clamp(15px,3.4vw,22px);display:none;text-align:center;max-width:92vw}
+#bigText{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:8;pointer-events:none;text-align:center}
+#bigTextInner{font-size:clamp(38px,10vw,96px);font-weight:900;letter-spacing:.12em;color:#fff;text-shadow:0 0 18px #e11d48,0 0 46px rgba(225,29,72,.75),3px 3px 0 #000,-2px -2px 0 rgba(0,0,0,.65)}
+#bigSub{font-size:clamp(12px,2.6vw,20px);font-weight:900;letter-spacing:.55em;color:#ffd34d;text-shadow:0 0 14px rgba(0,0,0,.9),0 2px 0 #000;margin-top:6px}
+#bigText.pop #bigTextInner{animation:bigPop .45s cubic-bezier(.16,1.6,.3,1)}
+#bigText.pop #bigSub{animation:bigSubIn .5s ease-out}
+@keyframes bigPop{0%{transform:scale(2.6) rotate(-3deg);opacity:0;filter:blur(6px)}55%{transform:scale(.94) rotate(1deg);opacity:1;filter:blur(0)}100%{transform:scale(1) rotate(0)}}
+@keyframes bigSubIn{0%{transform:translateY(16px);opacity:0;letter-spacing:1.1em}100%{transform:translateY(0);opacity:1}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}
+#hurtFlash{position:fixed;inset:0;opacity:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse at center,transparent 42%,rgba(220,20,40,.75) 100%)}
+.letterbox{position:fixed;left:0;right:0;height:0;background:#000;z-index:7;pointer-events:none;transition:height .28s ease}
+#lbTop{top:0}#lbBottom{bottom:0}
+#comboBox{position:absolute;right:14px;top:34%;text-align:right;display:none;transform-origin:right center}
+#comboNum{font-size:clamp(30px,6vw,52px);font-weight:900;color:#ffd34d;text-shadow:0 0 16px rgba(245,158,11,.9),2px 2px 0 #000;line-height:1}
+#comboLabel{font-size:12px;font-weight:900;letter-spacing:.4em;color:#fff;text-shadow:0 2px 4px #000}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5) 100%)}
+#moveBox{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto;max-width:96vw}
+#moveBox button{background:rgba(16,16,30,.88);color:#fff;border:1px solid #565672;padding:8px 10px;font-size:12px;font-weight:800;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+#moveBox button.sel{border-color:#ffd34d;color:#ffe9a8;background:rgba(70,54,10,.92)}
+#moveBox button:disabled{opacity:.45}
+body.touch #moveBox{bottom:calc(150px + env(safe-area-inset-bottom))}
+#menuBtn{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));pointer-events:auto}
+/* touch controls */
+#stick{position:absolute;left:18px;bottom:calc(24px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:rgba(20,20,36,.45);border:2px solid rgba(255,255,255,.35);pointer-events:auto;display:none;touch-action:none}
+#stickKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35);transform:translate(-50%,-50%)}
+#touchBtns{position:absolute;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));display:none;grid-template-columns:56px 56px;gap:10px;pointer-events:auto}
+#touchBtns button{width:56px;height:56px;border-radius:50%;background:rgba(24,24,42,.72);border:2px solid rgba(255,255,255,.4);color:#fff;font-weight:900;font-size:12px;touch-action:none}
+#touchBtns button:active{background:rgba(200,30,43,.8)}
+body.touch #stick{display:block}
+body.touch #touchBtns{display:grid}
+body.touch #menuBtn{bottom:auto;top:calc(190px + env(safe-area-inset-top))}
+/* creation / title */
+#creation{position:fixed;inset:0;z-index:10;display:flex;pointer-events:none}
+#creationLeft{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:22px;pointer-events:none}
+#logo{font-size:clamp(34px,7vw,72px);font-weight:900;line-height:1.05;letter-spacing:.06em;text-shadow:0 0 30px rgba(225,29,72,.8),0 4px 0 #000}
+#logo small{display:block;font-size:clamp(13px,2.4vw,20px);color:#ffd34d;letter-spacing:.5em;margin-top:6px}
+#creationHint{margin-top:auto;font-size:13px;font-weight:700;text-shadow:0 2px 6px #000;background:rgba(0,0,0,.45);padding:8px 12px;align-self:flex-start}
+#creationPanel{width:min(480px,100vw);max-height:100dvh;overflow-y:auto;padding:16px;pointer-events:auto;margin:10px}
+#creationPanel h2{margin:14px 0 8px;font-size:16px;color:#ffd34d;border-bottom:1px solid #44445e;padding-bottom:4px}
+#creationPanel h2:first-child{margin-top:0}
+#creationPanel label{font-size:12px;font-weight:700;color:#c9c9dd;display:block;margin-top:8px}
+#creationPanel select,#creationPanel input[type=text]{width:100%;padding:10px;background:#141424;color:#fff;border:1px solid #4a4a66;font-size:15px;margin-top:4px}
+.swatches{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.swatches button{width:38px;height:38px;border-radius:50%;border:3px solid #44445e;padding:0}
+.swatches button.sel{border-color:#ffd34d;transform:scale(1.12)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{text-align:left;background:#141424;color:#eee;border:1px solid #3d3d58;padding:9px 10px;font-size:13px;line-height:1.4}
+.card b{font-size:14px}
+.card .cost{float:right;color:#ffd34d;font-weight:900}
+.card .desc{display:block;color:#a9a9c4;font-size:11px;margin-top:3px}
+.card.sel{border-color:#ffd34d;background:#2c2410}
+.card.debuff.sel{border-color:#38bdf8;background:#0c2233}
+.card.debuff .cost{color:#7dd3fc}
+.card:disabled{opacity:.38;filter:grayscale(.7);cursor:not-allowed}
+#pointsBar{position:sticky;bottom:0;background:rgba(10,10,18,.97);padding:12px 4px 4px;margin-top:14px;border-top:1px solid #44445e}
+#pointsText{font-weight:900;font-size:16px}
+#pointsText.over{color:#ff6b6b}
+#startRow{display:flex;gap:10px;margin-top:10px}
+#startRow .btn{flex:1;padding:14px;font-size:16px}
+/* dialogue & menu */
+.modal{position:fixed;inset:0;z-index:12;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35)}
+.modal .box{width:min(760px,96vw);margin-bottom:calc(14px + env(safe-area-inset-bottom));padding:18px;max-height:86dvh;overflow-y:auto}
+#dlgName{font-weight:900;color:#ffd34d;font-size:16px}
+#dlgText{font-size:16px;line-height:1.7;margin:8px 0 14px;white-space:pre-wrap}
+#dlgChoices{display:flex;flex-direction:column;gap:8px}
+#dlgChoices .btn{text-align:left;padding:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs .btn.sel{border-color:#ffd34d;color:#ffe9a8}
+#menuBody{font-size:14px;line-height:1.7}
+#menuBody .row{display:flex;justify-content:space-between;border-bottom:1px solid #2c2c44;padding:5px 0}
+.gachaResult{font-size:20px;font-weight:900;text-align:center;padding:16px}
+#loadError{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#0a0a14;padding:24px;text-align:center}
+@media (max-width:760px){
+ #creation{flex-direction:column}
+ #creationLeft{flex:none;padding:14px 16px 0}
+ #creationHint{display:none}
+ #creationPanel{width:auto;margin:8px;flex:1}
+ .cards{grid-template-columns:1fr 1fr}
+ #status{width:52vw}
+ #questBox{width:40vw}
+}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="vignette"></div>
+<div id="flash"></div><div id="hurtFlash"></div>
+<div class="letterbox" id="lbTop"></div><div class="letterbox" id="lbBottom"></div>
+<div id="bigText"><div id="bigTextInner"></div><div id="bigSub"></div></div>
+
+<div id="hud">
+  <div id="status" class="panel">
+    <div><span class="name" id="hudName">術師</span><span class="grade" id="hudGrade">4級</span></div>
+    <div class="bar"><i id="hpFill"></i><span id="hpText"></span></div>
+    <div class="bar"><i id="ceFill"></i><span id="ceText"></span></div>
+    <div class="bar"><i id="domFill"></i><span id="domText"></span></div>
+    <div id="money"></div>
+  </div>
+  <div id="questBox" class="panel">
+    <canvas id="minimap" width="220" height="170"></canvas>
+    <div id="questText"></div>
+    <div id="questDist"></div>
+  </div>
+  <div id="comboBox"><div id="comboNum">0</div><div id="comboLabel">HITS</div></div>
+  <div id="bossBar"><div id="bossName"></div><div class="bar"><i id="bossFill"></i></div></div>
+  <div id="prompt" class="panel"></div>
+  <div id="toast" class="panel"></div>
+  <div id="stick"><div id="stickKnob"></div></div>
+  <div id="touchBtns">
+    <button data-act="tech">術式</button><button data-act="attack">攻撃</button>
+    <button data-act="dodge">回避</button><button data-act="domain">領域</button>
+    <button data-act="heal">反転</button><button data-act="interact">話す</button>
+    <button data-act="spare">見逃す</button>
+  </div>
+  <div id="moveBox"></div>
+  <button id="menuBtn" class="btn">メニュー</button>
+</div>
+
+<div id="creation">
+  <div id="creationLeft">
+    <div id="logo">呪術3D<small>東京呪霊戦線</small></div>
+    <div id="creationHint">左の3Dプレビューがあなたの術師。ポイントを配分して生まれを決めよう。</div>
+  </div>
+  <div id="creationPanel" class="panel">
+    <h2>① 見た目（全部無料・ポイント消費なし）</h2>
+    <label>名前<input type="text" id="cName" maxlength="12" value="術師"></label>
+    <label>髪型<select id="cHairStyle">
+      <option value="0">ツンツン</option><option value="1">マッシュ</option><option value="2">ロング</option>
+      <option value="3">ポニーテール</option><option value="4">坊主</option><option value="5">オールバック</option>
+    </select></label>
+    <label>髪色</label><div class="swatches" id="cHairColor"></div>
+    <label>服装の色</label><div class="swatches" id="cOutfit"></div>
+    <label>肌の色</label><div class="swatches" id="cSkin"></div>
+    <label>目の色</label><div class="swatches" id="cEyeColor"></div>
+    <label>体格<select id="cBody">
+      <option value="0">スリム</option><option value="1" selected>標準</option>
+      <option value="2">筋肉質</option><option value="3">長身</option>
+    </select></label>
+    <label>装飾<select id="cAccessory">
+      <option value="0">なし</option><option value="1">眼帯</option><option value="2">サングラス</option><option value="3">マフラー</option>
+    </select></label>
+    <h2>② 術式（1つ選択・強い術式ほど高コストでバフは取れなくなる）</h2>
+    <div class="cards" id="cTechniques"></div>
+    <h2>③ 生まれつきのバフ（複数可）</h2>
+    <div class="cards" id="cBuffs"></div>
+    <h2>④ 生まれつきのデバフ（ポイント還元・最大3つまで）</h2>
+    <div class="cards" id="cDebuffs"></div>
+    <div id="pointsBar">
+      <div id="pointsText"></div>
+      <div id="startRow">
+        <button class="btn" id="continueBtn">続きから</button>
+        <button class="btn primary" id="startBtn">入学する</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="dialogue"><div class="box panel">
+  <div id="dlgName"></div><div id="dlgText"></div><div id="dlgChoices"></div>
+</div></div>
+
+<div class="modal" id="menu"><div class="box panel">
+  <div class="tabs">
+    <button class="btn sel" data-tab="status">状態</button>
+    <button class="btn" data-tab="gacha">ガチャ</button>
+    <button class="btn" data-tab="shop">購買・修行</button>
+    <button class="btn" data-tab="quest">任務</button>
+    <button class="btn" data-tab="help">操作</button>
+    <button class="btn" id="menuClose">閉じる</button>
+  </div>
+  <div id="menuBody"></div>
+</div></div>
+
+<div id="loadError"><div>
+  <h2>3Dライブラリを読み込めませんでした</h2>
+  <p>ネット接続を確認して再読み込みしてください。<br>（Three.js を CDN から読み込んでいます）</p>
+  <button class="btn primary" onclick="location.reload()">再読み込み</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+/* ============ データ ============ */
+var POINT_BUDGET=60;
+var MAX_DEBUFFS=3; /* デバフ還元でも全盛りにならないよう上限 */
+var TECHNIQUES=[
+ {id:"mukagen",name:"無下限呪術",cost:44,desc:"蒼・赫・虚式・茈を操る最強の術式。",moves:[
+   {name:"術式順転・蒼",kind:"pull",cd:4,ce:18,power:1.5,color:0x2563eb,desc:"引力を生み敵を引き寄せ圧し潰す"},
+   {name:"術式反転・赫",kind:"push",cd:5,ce:24,power:2.1,color:0xe11d48,desc:"斥力で敵を弾き飛ばす"},
+   {name:"虚式・茈",kind:"purple",cd:11,ce:48,power:3.8,color:0x7c3aed,desc:"蒼と赫を合わせた仮想の質量を撃つ"}]},
+ {id:"mizushi",name:"御廚子",cost:40,desc:"解と捌、炎の矢・開を操る斬撃の術式。",moves:[
+   {name:"解",kind:"slash",cd:3,ce:16,power:1.9,color:0xf8fafc,desc:"見えない斬撃を飛ばす"},
+   {name:"捌",kind:"aoe",cd:7,ce:30,power:2.6,color:0xe2e8f0,desc:"対象の強さに応じ斬撃を調整する範囲斬撃"},
+   {name:"開・竈",kind:"meteor",cd:11,ce:44,power:3.6,color:0xf97316,desc:"炎の矢で一帯を焼き尽くす"}]},
+ {id:"kage",name:"十種影法術",cost:34,desc:"影から式神を召喚して戦う。",moves:[
+   {name:"玉犬",kind:"summon",summon:"玉犬",cd:12,ce:24,power:1.0,color:0x334155,desc:"玉犬を召喚"},
+   {name:"鵺",kind:"summon",summon:"鵺",cd:14,ce:28,power:1.3,color:0x92400e,desc:"雷を纏う鵺を召喚し急降下させる"},
+   {name:"蝦蟇",kind:"summon",summon:"蝦蟇",cd:14,ce:26,power:0.8,color:0x16a34a,desc:"蝦蟇の舌で敵を拘束する"}]},
+ {id:"kotodama",name:"呪言",cost:28,desc:"言葉に呪いを乗せる。強力だが喉に負担。",moves:[
+   {name:"動くな",kind:"stun",cd:7,ce:20,power:1.2,color:0xfacc15,desc:"敵を拘束する"},
+   {name:"吹っ飛べ",kind:"push",cd:6,ce:24,power:2.0,color:0xfacc15,desc:"敵を吹き飛ばす"},
+   {name:"潰れろ",kind:"aoe",cd:10,ce:38,power:3.2,color:0xeab308,desc:"範囲の敵を押し潰す（反動で小ダメージ）"}]},
+ {id:"fugiyugi",name:"不義遊戯",cost:24,desc:"拍手で対象と位置を入れ替える。",moves:[
+   {name:"不義遊戯",kind:"swap",cd:4,ce:16,power:1.8,color:0xffffff,desc:"敵と位置を入れ替え背後を取る"},
+   {name:"連続不義遊戯",kind:"swapaoe",cd:8,ce:28,power:2.4,color:0xfde68a,desc:"入れ替えざまに周囲を薙ぐ"},
+   {name:"拍手フェイント",kind:"feint",cd:9,ce:14,power:0,color:0xfde68a,desc:"拍手で敵を惑わせ無敵＋領域ゲージUP"}]},
+ {id:"sekketsu",name:"赤血操術",cost:24,desc:"自身の血を操る。穿血は音速を超える。",moves:[
+   {name:"穿血",kind:"pierce",cd:4,ce:20,power:2.2,color:0xdc2626,desc:"血の矢を高速で撃ち抜く貫通射撃"},
+   {name:"赤鱗躍動",kind:"buff",cd:12,ce:22,power:0,color:0xef4444,desc:"血流を操作し攻撃と速度を上げる"},
+   {name:"超新星",kind:"aoe",cd:9,ce:34,power:2.9,color:0xb91c1c,desc:"血の球を爆発させる"}]},
+ {id:"chorei",name:"芻霊呪法",cost:20,desc:"人形を操り、釘を撃ち込む。",moves:[
+   {name:"簪",kind:"pierce",cd:4,ce:18,power:2.0,color:0x38bdf8,desc:"呪力を込めた釘を撃ち込む"},
+   {name:"ぐるぐる",kind:"aoe",cd:7,ce:26,power:2.3,color:0x7dd3fc,desc:"人形が回転しながら周囲を薙ぐ"},
+   {name:"人形劇",kind:"summon",summon:"人形",cd:14,ce:28,power:1.1,color:0x0ea5e9,desc:"戦闘人形を召喚"}]},
+ {id:"tosha",name:"投射呪法",cost:20,desc:"1秒を24分割し、決めた動きをなぞる。",moves:[
+   {name:"24フレーム",kind:"rush",cd:5,ce:16,power:1.8,color:0xfbbf24,desc:"超高速で突進連打"},
+   {name:"フレーム凍結",kind:"stun",cd:8,ce:24,power:1.6,color:0x93c5fd,desc:"触れた敵を1秒間フレームに閉じ込める"},
+   {name:"音速連打",kind:"rush",cd:9,ce:32,power:2.8,color:0xf59e0b,desc:"音速を超える連打"}]},
+ {id:"kochiku",name:"構築術式",cost:16,desc:"呪力から物質を構築する。",moves:[
+   {name:"呪具構築・投擲",kind:"pierce",cd:4,ce:20,power:1.9,color:0xa78bfa,desc:"構築した呪具を投げる"},
+   {name:"完全球体",kind:"aoe",cd:9,ce:36,power:3.0,color:0x8b5cf6,desc:"完全な球体で一帯を押し潰す"},
+   {name:"物資構築",kind:"supply",cd:14,ce:30,power:0,color:0xc4b5fd,desc:"回復薬と呪石を構築する"}]},
+ {id:"none",name:"術式なし・肉体派",cost:0,desc:"術式を持たない代わりに身体能力が高い。",moves:[
+   {name:"呪力打撃",kind:"rush",cd:3,ce:8,power:1.6,color:0x60a5fa,desc:"呪力を拳に乗せて殴る"},
+   {name:"黒閃狙い",kind:"critstrike",cd:7,ce:16,power:2.2,color:0x111111,desc:"黒閃の発生率が上がる一撃（それでも狙って出せるものではない）"},
+   {name:"渾身の一撃",kind:"aoe",cd:9,ce:24,power:2.8,color:0x3b82f6,desc:"地面を砕くほどの一撃"}]}
+];
+/* 天与呪縛：呪力を捨て身体能力を得る代償。術式・反転術式・領域展開は使えない */
+var TENYO_TECH={id:"tenyo",name:"天与呪縛・体術／呪具",cost:0,desc:"術式なし。呪具と体術で戦う。",moves:[
+ {name:"呪具・游雲連撃",kind:"rush",cd:3,ce:0,power:2.0,color:0xdc2626,desc:"特級呪具の三節棍で連打する"},
+ {name:"超高速移動・背後斬",kind:"critstrike",cd:6,ce:0,power:2.7,color:0xf8fafc,desc:"目で追えない速度で背後を取り急所を斬る"},
+ {name:"釈魂刀・魂斬り",kind:"aoe",cd:10,ce:0,power:3.5,color:0x111111,desc:"魂の形を切り裂く一太刀で周囲を薙ぐ"}]};
+var TENYO_CONFLICT_BUFFS=["rokugan","cebig","kokusen","hanten","utsuwa","efficient"];
+var TENYO_CONFLICT_DEBUFFS=["cesmall","vow","finger"];
+function isTenyo(sel){return !!sel&&!!sel.buffs&&sel.buffs.indexOf("tenyo")>=0;}
+function tenyoConflicts(sel){
+ var out=[];
+ if(!isTenyo(sel))return out;
+ if(sel.technique&&sel.technique!=="none")out.push("天与呪縛では術式を選べない");
+ sel.buffs.forEach(function(id){if(TENYO_CONFLICT_BUFFS.indexOf(id)>=0){
+   var b=BUFFS.filter(function(x){return x.id===id;})[0];
+   out.push("天与呪縛と「"+(b?b.name:id)+"」は両立しない");}});
+ sel.debuffs.forEach(function(id){if(TENYO_CONFLICT_DEBUFFS.indexOf(id)>=0){
+   var d=DEBUFFS.filter(function(x){return x.id===id;})[0];
+   out.push("天与呪縛と「"+(d?d.name:id)+"」は両立しない");}});
+ return out;
+}
+function sanitizeSel(sel){
+ if(isTenyo(sel)){
+   sel.technique="none";
+   sel.buffs=sel.buffs.filter(function(id){return TENYO_CONFLICT_BUFFS.indexOf(id)<0;});
+   sel.debuffs=(sel.debuffs||[]).filter(function(id){return TENYO_CONFLICT_DEBUFFS.indexOf(id)<0;});
+ }
+ return sel;
+}
+/* 仲間の固有技 */
+var NPC_TECH={
+ gojo:{name:"虚式・茈",color:0x7c3aed,dmg:3.2},megumi:{name:"玉犬・渾",color:0x334155,dmg:2.2},
+ nobara:{name:"芻霊呪法・簪",color:0x38bdf8,dmg:2.2},yuji:{name:"黒閃",color:0x111111,dmg:2.6},
+ nanami:{name:"十劃呪法・瓦落瓦落",color:0xf59e0b,dmg:2.6},maki:{name:"呪具・游雲",color:0xdc2626,dmg:2.4},
+ toge:{name:"呪言・潰れろ",color:0xfacc15,dmg:2.4},todo:{name:"不義遊戯",color:0xffffff,dmg:2.2},
+ yuta:{name:"里香・完全顕現",color:0xe879f9,dmg:3.2},shoko:{name:"反転術式",color:0x4ade80,heal:true},
+ yaga:{name:"呪骸・パンダ先輩",color:0xf8fafc,dmg:2.2},mei:{name:"烏操術・神風",color:0x1f2937,dmg:2.8},
+ choso:{name:"赤血操術・穿血",color:0xdc2626,dmg:2.6},ijichi:{name:"結界術・支援",color:0x93c5fd,heal:true}
+};
+/* 特級ボスの固有技 */
+var BOSS_MOVES={
+ jogo:[{name:"火礫蟲",kind:"bugs"},{name:"極ノ番・隕",kind:"meteor"},{name:"領域展開・蓋棺鉄囲山",kind:"domain"}],
+ mahito:[{name:"無為転変",kind:"transfigure"},{name:"多重魂・撥体",kind:"minions"},{name:"領域展開・自閉円頓裹",kind:"domain"}],
+ sukuna:[{name:"解",kind:"slashes"},{name:"捌",kind:"dismantle"},{name:"開・竈",kind:"meteor"}]
+};
+var ENEMY_FLAVORS=[
+ {name:"火の呪霊",status:"burn",color:0xf97316,label:"火傷"},
+ {name:"氷の呪霊",status:"freeze",color:0x7dd3fc,label:"凍結"},
+ {name:"毒の呪霊",status:"poison",color:0x84cc16,label:"毒"},
+ {name:"雷の呪霊",status:"freeze",color:0xfacc15,label:"感電"}
+];
+var BUFFS=[
+ {id:"tenyo",name:"天与呪縛",cost:36,desc:"呪力を捨て身体能力を得た代償。術式・反転術式・領域展開は使えず呪力0。攻撃・HP・防御・速度・急所直撃率が大幅UPし、体術と呪具で戦う。"},
+ {id:"rokugan",name:"六眼",cost:38,desc:"呪力効率が極限まで高い。術式消費-60%、命中と黒閃率がわずかにUP。"},
+ {id:"cebig",name:"呪力量・大",cost:16,desc:"最大呪力+80%。"},
+ {id:"kokusen",name:"黒閃の才",cost:16,desc:"黒閃発生率+5%。"},
+ {id:"hanten",name:"反転術式",cost:26,desc:"呪力を正のエネルギーに変換し回復できる。"},
+ {id:"utsuwa",name:"器の素質",cost:30,desc:"全能力+20%。ただし何かが宿る気配がする…"},
+ {id:"body",name:"身体能力強化",cost:14,desc:"攻撃+25%、移動速度+15%。"},
+ {id:"efficient",name:"呪力効率",cost:12,desc:"術式の呪力消費-30%。"},
+ {id:"tough",name:"頑丈",cost:10,desc:"最大HP+40%、被ダメージ-10%。"},
+ {id:"lucky",name:"強運",cost:6,desc:"報酬と呪石ドロップ+50%。"}
+];
+var DEBUFFS=[
+ {id:"cesmall",name:"呪力・少なめ",refund:8,desc:"最大呪力-40%。"},
+ {id:"fragile",name:"体力低め",refund:7,desc:"最大HP-35%。"},
+ {id:"vow",name:"縛り・開示",refund:10,desc:"術式威力+30%だが被ダメージ+25%。"},
+ {id:"finger",name:"宿儺の指を宿す",refund:14,desc:"攻撃+35%だが、時々体が勝手に傷つき呪霊に狙われる。"},
+ {id:"noheal",name:"回復苦手",refund:7,desc:"回復効果-60%。"},
+ {id:"hunted",name:"呪霊に狙われやすい",refund:8,desc:"呪霊の出現と索敵範囲が増える。"},
+ {id:"direction",name:"方向音痴",refund:5,desc:"ミニマップが使えない。"},
+ {id:"slow",name:"鈍足",refund:5,desc:"移動速度-20%。"}
+];
+var HAIR_COLORS=[0x1a1a22,0xf2f2f2,0xff9ecb,0x3b82f6,0x8b5a2b,0xe11d48,0x22c55e,0xfacc15];
+var OUTFIT_COLORS=[0x1e2a4a,0x111111,0x7d0d18,0x14532d,0x4c1d95,0x9a3412,0xe5e7eb,0x0e7490];
+var SKIN_COLORS=[0xffd9b3,0xf2c79b,0xd99e6a,0xa66a3f,0x7c4a2d];
+var EYE_COLORS=[0x14141c,0x2563eb,0xe11d48,0x16a34a,0xf59e0b,0x7c3aed,0x38bdf8];
+var GRADES=["4級","3級","2級","準1級","1級","特級"];
+/* 原作キャラNPC（台詞はオリジナル） */
+var NPCS=[
+ {id:"ijichi",name:"伊地知潔高",role:"補助監督",x:6,z:14,hair:0x22222c,style:1,outfit:0x22222c,lines:["帳は下ろしておきました。無理だけはしないでくださいね。","窓からの報告は私がまとめます。任務の確認をお願いします。"]},
+ {id:"gojo",name:"五条悟",role:"特級術師・教師",x:-8,z:6,hair:0xf2f2f2,style:0,outfit:0x111111,lines:["やあ。今日も呪霊は元気だね。君も元気？","大丈夫、君は強くなるよ。僕が見てるからね。"]},
+ {id:"megumi",name:"伏黒恵",role:"2級術師",x:14,z:-4,hair:0x1a1a22,style:0,outfit:0x1e2a4a,lines:["…任務か。玉犬はいつでも出せる。","善人を助ける。それだけだ。"]},
+ {id:"nobara",name:"釘崎野薔薇",role:"3級術師",x:-14,z:-8,hair:0xb45309,style:2,outfit:0x1e2a4a,lines:["あたしはあたし。田舎から出てきた意味、見せてやるわ。","釘の補充は済んでる。いつでも行けるわよ。"]},
+ {id:"yuji",name:"虎杖悠仁",role:"術師",x:20,z:10,hair:0xff9ecb,style:1,outfit:0x7d0d18,lines:["正しい死に様ってやつ、まだ分かんないけどさ。","一緒に頑張ろうぜ！"]},
+ {id:"nanami",name:"七海建人",role:"1級術師",x:-30,z:40,hair:0xfacc15,style:5,outfit:0xe5e7eb,lines:["労働はクソです。定時で終わらせましょう。","ここからは時間外労働です。"]},
+ {id:"maki",name:"禪院真希",role:"術師",x:34,z:-30,hair:0x14532d,style:3,outfit:0x1e2a4a,lines:["呪具の手入れは済んでる。鈍ってないだろうね。","見下すなよ。あたしはあたしだ。"]},
+ {id:"toge",name:"狗巻棘",role:"準1級術師",x:-40,z:-34,hair:0xe5e7eb,style:1,outfit:0x4c1d95,lines:["しゃけ。","明太子。"]},
+ {id:"todo",name:"東堂葵",role:"1級術師",x:52,z:44,hair:0x1a1a22,style:4,outfit:0x111111,lines:["ブラザー！どんな女がタイプだ？","退屈は死だ。熱く行こうぜ！"]},
+ {id:"yuta",name:"乙骨憂太",role:"特級術師",x:-56,z:52,hair:0x1a1a22,style:1,outfit:0xe5e7eb,lines:["僕は…みんなを守れるようになりたいんだ。","リカちゃん、今日は大人しくしててね。"]},
+ {id:"shoko",name:"家入硝子",role:"医師",x:4,z:-16,hair:0x8b5a2b,style:2,outfit:0xe5e7eb,lines:["怪我したら来な。反転術式で治してあげる。","無理して死ぬなよ。解剖は面倒だから。"]},
+ {id:"yaga",name:"夜蛾正道",role:"高専校長",x:0,z:26,hair:0x1a1a22,style:4,outfit:0x111111,lines:["呪術師に悔いのない死はない。覚悟を持て。","人形作りは…趣味だ。"]},
+ {id:"mei",name:"冥冥",role:"1級術師",x:70,z:-52,hair:0xe5e7eb,style:2,outfit:0x111111,lines:["お金にならない話は聞かないわよ。","烏は今日もよく働くわ。"]},
+ {id:"choso",name:"脹相",role:"受胎九相図",x:-72,z:-60,hair:0x1a1a22,style:3,outfit:0x7d0d18,lines:["弟たちのためなら、俺は戦う。","血は繋がっている。それで十分だ。"]}
+];
+var BOSSES={
+ jogo:{name:"特級呪霊・漏瑚",hp:2600,atk:34,color:0x7c2d12,desc:"火山の呪霊。領域展開「蓋棺鉄囲山」を操る。"},
+ mahito:{name:"特級呪霊・真人",hp:3400,atk:40,color:0x9ca3af,desc:"人の負の感情から生まれた呪霊。無為転変で魂を弄ぶ。"},
+ sukuna:{name:"両面宿儺・受肉体",hp:5200,atk:52,color:0x991b1b,desc:"呪いの王。御廚子の斬撃は必中必殺。"}
+};
+/* 章立てストーリー */
+var CHAPTERS=[
+ {title:"第一章 入学",steps:[
+   {type:"talk",npc:"yaga",text:"夜蛾校長に挨拶する",dlg:{name:"夜蛾正道",text:"よく来た。ここは呪術高専。お前が何のために呪いと戦うのか、それを忘れるな。",choices:[{t:"人を守るためです",r:"…いい目だ。合格だ。",fx:"flag:resolve;aff:yaga:+1"},{t:"強くなるためです",r:"強さの先に何を見るか、考え続けることだ。",fx:"flag:power;ruthless:+1"}]}},
+   {type:"talk",npc:"ijichi",text:"伊地知から任務を受ける",dlg:{name:"伊地知潔高",text:"繁華街で呪霊の目撃が相次いでいます。帳は下ろしました。3体祓ってください。",choices:[{t:"了解、行ってきます",r:"ご武運を。何かあれば連絡を。"}]}},
+   {type:"kill",n:3,text:"繁華街の呪霊を3体祓う"},
+   {type:"talk",npc:"gojo",text:"五条悟に報告する",dlg:{name:"五条悟",text:"お疲れさま。初めてにしては上出来だね。でも、まだまだ序の口。特級の気配が近づいてる。",choices:[{t:"特級…ですか",r:"うん。備えておいて。君なら大丈夫だよ。",fx:"aff:gojo:+1"}]}}
+ ]},
+ {title:"第二章 同期",steps:[
+   {type:"talk",npc:"megumi",text:"伏黒恵と合流する",dlg:{name:"伏黒恵",text:"廃校に呪胎の反応がある。…一人で行く気か？付いていく。",choices:[{t:"助かる",r:"玉犬は出しておく。背中は任せろ。",fx:"aff:megumi:+1"}]}},
+   {type:"kill",n:5,text:"廃校周辺の呪霊を5体祓う"},
+   {type:"branch",npc:"nobara",text:"悲鳴が2箇所から！釘崎の元へ行く",dlg:{name:"分岐・どちらを助ける？",text:"廃校の東西で同時に悲鳴が上がった。東では釘崎が呪霊に囲まれ、西では伏黒が負傷者を抱えている。どちらを先に助ける？",choices:[
+     {t:"釘崎を助ける",r:"釘崎「遅い！…でも、助かったわ」伏黒は自力で切り抜けたが、少し無理をしたようだ。",fx:"flag:helped_nobara;aff:nobara:+2;stones:+5"},
+     {t:"伏黒を助ける",r:"伏黒「…助かった」釘崎は自力で全滅させたが、根に持っている顔をしている。",fx:"flag:helped_megumi;aff:megumi:+2;potion:+2"},
+     {t:"二手に分かれる（玉犬に片方を任せる）",r:"無茶な作戦だったが、両方とも無事だった。同期の信頼が一気に深まった。",fx:"flag:helped_both;aff:nobara:+1;aff:megumi:+1;mercy:+1"}]}},
+   {type:"talk",npc:"nobara",text:"釘崎野薔薇に報告する",dlg:{name:"釘崎野薔薇",text:"ふーん、やるじゃない。あたしも負けてられないわね。次は病院よ、準備しなさい。",choices:[{t:"任せて",r:"その意気よ。"}]}}
+ ]},
+ {title:"第三章 火山",steps:[
+   {type:"talk",npc:"nanami",text:"七海建人と打ち合わせる",dlg:{name:"七海建人",text:"病院に特級の反応です。定時内に終わらせましょう。無理は禁物です。",choices:[{t:"了解です",r:"では、行きましょう。"}]}},
+   {type:"boss",boss:"jogo",text:"特級呪霊・漏瑚を祓う"},
+   {type:"branch",npc:"ijichi",text:"回収した宿儺の指の処分を決める",dlg:{name:"分岐・宿儺の指",text:"漏瑚の残骸から宿儺の指が見つかった。伊地知が封印用の箱を差し出す。どうする？",choices:[
+     {t:"高専に封印を任せる",r:"伊地知「ありがとうございます。厳重に保管します」",fx:"flag:finger_sealed;aff:ijichi:+1;money:+3000"},
+     {t:"自分で持っておく（力が湧く…）",r:"指を握ると呪力が跳ね上がった。だが、どこかで何かが笑った気がした。",fx:"flag:finger_kept;ruthless:+1;stones:+8"},
+     {t:"五条悟に預ける",r:"五条「へえ、僕に預けるんだ。賢い判断だね」",fx:"flag:finger_gojo;aff:gojo:+2"}]}},
+   {type:"talk",npc:"shoko",text:"家入硝子に治療してもらう",dlg:{name:"家入硝子",text:"ボロボロじゃない。ほら、治した。特級相手に生きて帰るのは大したもんだよ。",choices:[{t:"ありがとうございます",r:"次も生きて帰りな。"}]}}
+ ]},
+ {title:"第四章 魂の形",steps:[
+   {type:"talk",npc:"yuji",text:"虎杖悠仁と話す",dlg:{name:"虎杖悠仁",text:"地下鉄で変な奴を見たんだ。人の形を変える呪霊…絶対に止めないと。",choices:[{t:"一緒に行こう",r:"ああ、頼む！",fx:"aff:yuji:+1"}]}},
+   {type:"kill",n:6,text:"地下鉄周辺の呪霊を6体祓う"},
+   {type:"boss",boss:"mahito",text:"特級呪霊・真人を祓う"},
+   {type:"talk",npc:"todo",text:"東堂葵に報告する",dlg:{name:"東堂葵",text:"ブラザー！見事な戦いだった！お前の熱さ、確かに受け取ったぞ！",choices:[{t:"ありがとう、ブラザー",r:"ははは！その調子だ！"}]}}
+ ]},
+ {title:"最終章 呪いの王",steps:[
+   {type:"talk",npc:"yuta",text:"乙骨憂太と決戦の準備をする",dlg:{name:"乙骨憂太",text:"宿儺の指の反応が神社に集まってる。…怖くないって言ったら嘘になる。でも、行こう。",choices:[{t:"行こう",r:"うん。みんなで帰ろう。",fx:"aff:yuta:+1"}]}},
+   {type:"kill",n:8,text:"神社へ向かう道の呪霊を8体祓う"},
+   {type:"boss",boss:"sukuna",text:"両面宿儺・受肉体を祓う"},
+   {type:"talk",npc:"gojo",text:"五条悟に最終報告する",dlg:{name:"五条悟",text:"よくやったね。君はもう立派な術師だ。これからも、よろしくね。",choices:[{t:"はい！",r:"じゃあ、打ち上げ行こっか。"}]}}
+ ]}
+];
+var GACHA_POOL=[
+ {name:"呪具・屠坐魔",rarity:"R",desc:"攻撃+3%",stat:"atk",v:0.03},
+ {name:"呪具・游雲",rarity:"SR",desc:"攻撃+6%",stat:"atk",v:0.06},
+ {name:"呪具・天逆鉾",rarity:"SSR",desc:"攻撃+10%",stat:"atk",v:0.10},
+ {name:"呪具・釈魂刀",rarity:"UR",desc:"攻撃+16%",stat:"atk",v:0.16},
+ {name:"結界の御守り",rarity:"R",desc:"防御+3%",stat:"def",v:0.03},
+ {name:"高専の制服・特注",rarity:"SR",desc:"防御+6%",stat:"def",v:0.06},
+ {name:"呪力の指輪",rarity:"SSR",desc:"最大呪力+12%",stat:"ce",v:0.12},
+ {name:"特級呪物・獄門疆の欠片",rarity:"UR",desc:"全能力+8%",stat:"all",v:0.08},
+ {name:"回復薬セット",rarity:"R",desc:"回復薬+3",stat:"potion",v:3},
+ {name:"呪石の塊",rarity:"SR",desc:"呪石+10",stat:"stone",v:10}
+];
+/* ============ コア計算（表示と共通） ============ */
+function calcPoints(sel){
+ var used=0,i;
+ for(i=0;i<TECHNIQUES.length;i++)if(TECHNIQUES[i].id===sel.technique)used+=TECHNIQUES[i].cost;
+ sel.buffs.forEach(function(id){BUFFS.forEach(function(b){if(b.id===id)used+=b.cost;});});
+ sel.debuffs.forEach(function(id){DEBUFFS.forEach(function(d){if(d.id===id)used-=d.refund;});});
+ var conflicts=tenyoConflicts(sel);
+ return {used:used,left:POINT_BUDGET-used,conflicts:conflicts,
+  ok:used<=POINT_BUDGET&&sel.debuffs.length<=MAX_DEBUFFS&&conflicts.length===0};
+}
+function has(list,id){return list.indexOf(id)>=0;}
+function deriveStats(sel,level,gachaBonus){
+ var s={maxHp:320,maxCe:120,atk:26,def:8,speed:9,crit:0.03,ceCostMul:1,healMul:1,rewardMul:1};
+ var lv=level-1;
+ s.maxHp+=lv*38;s.maxCe+=lv*10;s.atk+=lv*3.2;s.def+=lv*0.9;
+ var tenyo=isTenyo(sel);
+ if(sel.technique==="none"&&!tenyo){s.atk*=1.35;s.maxHp*=1.2;s.speed*=1.1;}
+ if(!tenyo&&has(sel.buffs,"rokugan")){s.ceCostMul*=0.4;s.crit+=0.02;s.atk*=1.1;}
+ if(!tenyo&&has(sel.buffs,"cebig"))s.maxCe*=1.8;
+ if(!tenyo&&has(sel.buffs,"kokusen"))s.crit+=0.05;
+ if(!tenyo&&has(sel.buffs,"utsuwa")){s.maxHp*=1.2;s.maxCe*=1.2;s.atk*=1.2;s.def*=1.2;}
+ if(has(sel.buffs,"body")){s.atk*=1.25;s.speed*=1.15;}
+ if(!tenyo&&has(sel.buffs,"efficient"))s.ceCostMul*=0.7;
+ if(has(sel.buffs,"tough")){s.maxHp*=1.4;s.def*=1.1;}
+ if(has(sel.buffs,"lucky"))s.rewardMul*=1.5;
+ if(!tenyo&&has(sel.debuffs,"cesmall"))s.maxCe*=0.6;
+ if(has(sel.debuffs,"fragile"))s.maxHp*=0.65;
+ if(!tenyo&&has(sel.debuffs,"vow")){s.atk*=1.3;s.def*=0.75;}
+ if(!tenyo&&has(sel.debuffs,"finger"))s.atk*=1.35;
+ if(has(sel.debuffs,"noheal"))s.healMul*=0.4;
+ if(has(sel.debuffs,"slow"))s.speed*=0.8;
+ if(gachaBonus){
+   s.atk*=1+Math.min(0.6,gachaBonus.atk||0);
+   s.def*=1+Math.min(0.6,gachaBonus.def||0);
+   s.maxCe*=1+Math.min(0.6,gachaBonus.ce||0);
+   var all=1+Math.min(0.4,gachaBonus.all||0);
+   s.atk*=all;s.maxHp*=all;s.maxCe*=all;
+ }
+ if(tenyo){s.atk*=1.55;s.maxHp*=1.45;s.def*=1.35;s.speed*=1.3;s.crit+=0.03;s.maxCe=0;}
+ s.maxHp=Math.round(s.maxHp);s.maxCe=Math.round(s.maxCe);
+ return s;
+}
+function gradeFor(chapter,level){
+ var idx=Math.min(5,chapter+(level>=14?1:0));
+ return GRADES[idx];
+}
+var GameCore={calcPoints:calcPoints,deriveStats:deriveStats,gradeFor:gradeFor,TECHNIQUES:TECHNIQUES,BUFFS:BUFFS,DEBUFFS:DEBUFFS,POINT_BUDGET:POINT_BUDGET,isTenyo:isTenyo,tenyoConflicts:tenyoConflicts,sanitizeSel:sanitizeSel,TENYO_TECH:TENYO_TECH};
+if(typeof window!=="undefined")window.GameCore=GameCore;
+/* ============ 状態 ============ */
+var SAVE_KEY="jujutsu3d_save_v1";
+var sel={name:"術師",hairStyle:0,hairColor:0,outfit:0,skin:0,eye:0,body:1,accessory:0,technique:"chorei",buffs:[],debuffs:[]};
+var G=null; /* ゲーム状態 */
+function newGameState(){
+ return {sel:JSON.parse(JSON.stringify(sel)),level:1,exp:0,money:3000,stones:30,potions:3,
+  chapter:0,step:0,kills:0,totalKills:0,bossKills:0,kokusen:0,pity:0,pulls:0,
+  gachaBonus:{atk:0,def:0,ce:0,all:0},owned:{},cleared:false,playSec:0,
+  flags:{},affinity:{},mercy:0,ruthless:0,spared:0,ending:null,endingPending:null};
+}
+function saveGame(){
+ if(!G)return;
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(G));}catch(e){}
+}
+function loadGame(){
+ try{var s=localStorage.getItem(SAVE_KEY);if(!s)return null;var g=JSON.parse(s);
+  if(!g||!g.sel||typeof g.level!=="number")return null;
+  var base=newGameState();for(var k in base)if(g[k]===undefined)g[k]=base[k];
+  sanitizeSel(g.sel);
+  return g;}catch(e){return null;}
+}
+function $(id){return document.getElementById(id);}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function rand(a,b){return a+Math.random()*(b-a);}
+function dist2d(a,b){var dx=a.x-b.x,dz=a.z-b.z;return Math.sqrt(dx*dx+dz*dz);}
+/* ============ 音 ============ */
+var audioCtx=null,soundOn=true;
+function beep(freq,dur,type,vol,slideTo,delay){
+ if(!soundOn)return;
+ try{
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  var t0=audioCtx.currentTime+(delay||0);
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type||"square";o.frequency.setValueAtTime(freq,t0);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t0+dur);
+  g.gain.setValueAtTime(vol||0.06,t0);
+  g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+  o.connect(g);g.connect(audioCtx.destination);o.start(t0);o.stop(t0+dur+0.02);
+ }catch(e){}
+}
+function noiseBurst(dur,vol,filterFreq,delay){
+ if(!soundOn)return;
+ try{
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  var t0=audioCtx.currentTime+(delay||0);
+  var len=Math.max(1,Math.floor(audioCtx.sampleRate*dur));
+  var buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+  var ch=buf.getChannelData(0);
+  for(var i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+  var src=audioCtx.createBufferSource();src.buffer=buf;
+  var f=audioCtx.createBiquadFilter();f.type="lowpass";f.frequency.value=filterFreq||1200;
+  var g=audioCtx.createGain();g.gain.setValueAtTime(vol||0.1,t0);
+  g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+  src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start(t0);
+ }catch(e){}
+}
+function sfx(name){
+ if(name==="hit"){noiseBurst(0.09,0.1,2400);beep(190,0.09,"square",0.07,90);}
+ else if(name==="slash"){noiseBurst(0.16,0.09,5200);beep(1400,0.14,"sawtooth",0.035,320);}
+ else if(name==="whoosh")noiseBurst(0.22,0.06,1600);
+ else if(name==="crit"||name==="kokusen"){
+   beep(58,0.55,"sine",0.22,32);noiseBurst(0.4,0.2,900);
+   beep(1560,0.3,"sawtooth",0.07,240,0.02);beep(2340,0.22,"square",0.04,520,0.07);
+   noiseBurst(0.18,0.1,6000,0.03);}
+ else if(name==="boom"){beep(52,0.7,"sine",0.2,28);noiseBurst(0.6,0.18,700);noiseBurst(0.25,0.1,3200);}
+ else if(name==="tech"){beep(520,0.2,"triangle",0.09,980);noiseBurst(0.14,0.04,3600);}
+ else if(name==="hurt"){beep(120,0.18,"sawtooth",0.09,55);noiseBurst(0.12,0.08,900);}
+ else if(name==="heal"){beep(660,0.35,"sine",0.08,990);beep(990,0.4,"sine",0.05,1320,0.12);}
+ else if(name==="domain"){
+   beep(46,1.3,"sawtooth",0.16,92);beep(92,1.2,"triangle",0.13,184,0.18);
+   beep(138,1.0,"sine",0.1,276,0.36);noiseBurst(0.9,0.1,500,0.1);}
+ else if(name==="bossKill"){
+   beep(52,0.9,"sine",0.22,26);noiseBurst(0.8,0.2,800);
+   [523,659,784,1046].forEach(function(f,i){beep(f,0.4,"triangle",0.09,null,0.25+i*0.14);});}
+ else if(name==="gacha"){beep(784,0.15,"triangle",0.09);beep(1046,0.25,"triangle",0.09,null,0.12);}
+ else if(name==="level"){beep(523,0.15,"triangle",0.09);beep(784,0.3,"triangle",0.09,null,0.13);
+   beep(1046,0.4,"triangle",0.07,null,0.26);}
+}
+/* ============ Three.js セットアップ ============ */
+var scene,camera,renderer,clock,sun,hemi;
+var WORLD=190; /* マップ半径 */
+var buildings=[]; /* {x,z,w,d,h} 当たり判定 */
+var npcs3d=[],enemies=[],projectiles=[],particles=[],allies=[];
+var player=null,playerParts=null;
+var mode="creation"; /* creation | play | dialogue | menu | dead */
+var keys={},joyVec={x:0,y:0};
+var camYaw=0.6,camPitch=0.42,shake=0,slowmo=1,dayT=0.35;
+var FX_TOUCH=("ontouchstart" in window);
+var FX_REDUCED=(typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+var MAX_PARTICLES=FX_TOUCH?240:420; /* スマホ負荷対策のパーティクル上限 */
+var suppressLevelText=false;
+var slowmoToken=0,camPunch=0,fovKick=0,comboCount=0,comboTimer=0,kokusenChain=0,kokusenTimer=0;
+function hitStop(scale,ms){
+ if(FX_REDUCED)return;
+ slowmo=scale;var tk=++slowmoToken;
+ setTimeout(function(){if(tk===slowmoToken)slowmo=1;},ms);
+}
+function punchZoom(amount){camPunch=Math.max(camPunch,amount);fovKick=Math.max(fovKick,amount*7);}
+function hexCss(c){return "#"+("000000"+(c>>>0).toString(16)).slice(-6);}
+var P={hp:1,ce:1,domain:0,cdTech:0,cdDodge:0,invuln:0,atkAnim:0,face:0,vx:0,vz:0,stats:null,moveIdx:0,buffTimer:0,status:{burn:0,poison:0,freeze:0},statusTick:0};
+var pendingFx=[];
+var bossRef=null,spawnTimer=0,fingerTimer=20,autosaveTimer=0,assistTimer=8;
+function mat(color,opts){var o={color:color};if(opts)for(var k in opts)o[k]=opts[k];return new THREE.MeshLambertMaterial(o);}
+function box(w,h,d,color,x,y,z,parent){
+ var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
+ m.position.set(x||0,y||0,z||0);if(parent)parent.add(m);return m;
+}
+function buildingTexture(base){
+ var c=document.createElement("canvas");c.width=64;c.height=128;
+ var g=c.getContext("2d");g.fillStyle=base;g.fillRect(0,0,64,128);
+ for(var y=8;y<120;y+=14)for(var x=6;x<56;x+=13){
+   g.fillStyle=Math.random()<0.45?"#ffd98a":"#1c2438";
+   g.fillRect(x,y,8,9);
+ }
+ var t=new THREE.CanvasTexture(c);return t;
+}
+function initThree(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x87b5d9);
+ scene.fog=new THREE.Fog(0x87b5d9,90,260);
+ camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,0.1,600);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFShadowMap;
+ $("scene").appendChild(renderer.domElement);
+ clock=new THREE.Clock();
+ hemi=new THREE.HemisphereLight(0xcfe8ff,0x3a4a3a,0.75);scene.add(hemi);
+ sun=new THREE.DirectionalLight(0xfff2d9,1.05);
+ sun.castShadow=true;
+ sun.shadow.mapSize.set(1024,1024);
+ sun.shadow.camera.left=-70;sun.shadow.camera.right=70;
+ sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;
+ sun.shadow.camera.far=320;
+ scene.add(sun);scene.add(sun.target);
+ buildCity();
+ buildNPCs();
+ rebuildPlayerAvatar();
+ addEventListener("resize",function(){
+   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+   renderer.setSize(innerWidth,innerHeight);
+ });
+}
+var AREAS=[
+ {name:"呪術高専",x:0,z:0,r:34},{name:"繁華街",x:78,z:58,r:40},{name:"廃校",x:-84,z:-64,r:36},
+ {name:"総合病院",x:86,z:-72,r:36},{name:"地下鉄駅前",x:-88,z:70,r:36},{name:"火山神社",x:0,z:-128,r:40},
+ {name:"鎮守の森",x:-130,z:0,r:36},{name:"河川敷",x:130,z:6,r:36}
+];
+function buildCity(){
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD*2+80,WORLD*2+80),mat(0x4a6b4a));
+ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+ /* 道路（格子） */
+ var roadMat=mat(0x2b2b33);
+ [-120,-60,0,60,120].forEach(function(p){
+   var r1=new THREE.Mesh(new THREE.PlaneGeometry(WORLD*2,11),roadMat);
+   r1.rotation.x=-Math.PI/2;r1.position.set(0,0.02,p);r1.receiveShadow=true;scene.add(r1);
+   var r2=new THREE.Mesh(new THREE.PlaneGeometry(11,WORLD*2),roadMat);
+   r2.rotation.x=-Math.PI/2;r2.position.set(p,0.02,0);r2.receiveShadow=true;scene.add(r2);
+ });
+ /* 川 */
+ var river=new THREE.Mesh(new THREE.PlaneGeometry(26,WORLD*2),mat(0x2563eb,{transparent:true,opacity:0.8}));
+ river.rotation.x=-Math.PI/2;river.position.set(152,0.03,0);scene.add(river);
+ var bases=["#5b6478","#6e5a4e","#4e5e6e","#756a58","#5e4e63"];
+ var textures=bases.map(buildingTexture);
+ var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+ var placed=0,tries=0;
+ while(placed<130&&tries<900){
+   tries++;
+   var x=(rnd()*2-1)*(WORLD-14),z=(rnd()*2-1)*(WORLD-14);
+   if(Math.abs(x%60)<10||Math.abs(z%60)<10)continue; /* 道路上回避 */
+   if(Math.sqrt(x*x+z*z)<24)continue; /* 高専広場 */
+   if(x>136)continue; /* 川 */
+   var w=10+rnd()*10,d=10+rnd()*10,h=10+rnd()*30;
+   var overlap=false;
+   for(var i=0;i<buildings.length;i++){var b=buildings[i];
+     if(Math.abs(b.x-x)<(b.w+w)/2+4&&Math.abs(b.z-z)<(b.d+d)/2+4){overlap=true;break;}}
+   if(overlap)continue;
+   var tex=textures[Math.floor(rnd()*textures.length)];
+   var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+     new THREE.MeshLambertMaterial({map:tex}));
+   m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
+   box(w+0.6,0.8,d+0.6,0x33333f,x,h+0.4,z,scene);
+   buildings.push({x:x,z:z,w:w,d:d,h:h});
+   placed++;
+ }
+ /* 高専の校舎・神社の鳥居・病院の十字など目印 */
+ landmark(0,-20,26,12,14,0x6e4a3a,"school");
+ landmark(0,-128,18,10,10,0x8a3324,"shrine");
+ landmark(86,-86,24,16,20,0xd8dce2,"hospital");
+ /* 街灯と樹木 */
+ var lampGeo=new THREE.SphereGeometry(0.42,8,8);
+ var lampMat=mat(0xffedb5,{emissive:0xffca66});
+ for(var lx=-150;lx<=150;lx+=30)for(var lz=-150;lz<=150;lz+=30){
+   if(Math.abs(lx%60)>8&&Math.abs(lz%60)>8)continue;
+   var pole=box(0.18,5.4,0.18,0x33333f,lx+5.6,2.7,lz+5.6,scene);
+   var bulb=new THREE.Mesh(lampGeo,lampMat);bulb.position.set(lx+5.6,5.6,lz+5.6);scene.add(bulb);
+ }
+ var trunkMat=mat(0x5a4030),leafMat=mat(0x2e6b34);
+ for(var t=0;t<90;t++){
+   var tx=(rnd()*2-1)*(WORLD-8),tz=(rnd()*2-1)*(WORLD-8);
+   if(Math.abs(tx%60)<8||Math.abs(tz%60)<8||tx>136)continue;
+   var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.38,2.4,6),trunkMat);
+   trunk.position.set(tx,1.2,tz);trunk.castShadow=true;scene.add(trunk);
+   var leaf=new THREE.Mesh(new THREE.ConeGeometry(1.9+rnd(),4.4,7),leafMat);
+   leaf.position.set(tx,4.6,tz);leaf.castShadow=true;scene.add(leaf);
+ }
+ /* 帳（結界）のドーム */
+ var veil=new THREE.Mesh(new THREE.SphereGeometry(WORLD+16,24,14,0,Math.PI*2,0,Math.PI/2),
+   new THREE.MeshBasicMaterial({color:0x1a1033,transparent:true,opacity:0.13,side:THREE.BackSide,depthWrite:false}));
+ veil.position.y=0;scene.add(veil);
+}
+function landmark(x,z,w,d,h,color,kind){
+ var m=box(w,h,d,color,x,h/2,z,scene);m.castShadow=true;m.receiveShadow=true;
+ box(w+2,1.2,d+2,0x2e2a38,x,h+0.6,z,scene);
+ buildings.push({x:x,z:z,w:w,d:d,h:h});
+ if(kind==="shrine"){
+   var red=0xc81e2b;
+   box(0.8,9,0.8,red,x-5,4.5,z+12,scene);box(0.8,9,0.8,red,x+5,4.5,z+12,scene);
+   box(14,1,1.1,red,x,9.2,z+12,scene);box(11,0.8,0.9,red,x,7.4,z+12,scene);
+ }
+ if(kind==="hospital"){
+   box(1.4,5,0.4,0xe11d48,x,h-4,z+d/2+0.3,scene);
+   box(5,1.4,0.4,0xe11d48,x,h-4,z+d/2+0.3,scene);
+ }
+ if(kind==="school"){
+   for(var i=-2;i<=2;i++)box(2.6,3,0.3,0xffd98a,x+i*4.6,7,z+d/2+0.2,scene);
+ }
+}
+/* 人型アバター（髪型・色で誰か分かる） */
+function buildAvatar(o){
+ var g=new THREE.Group();
+ var skin=o.skin,hair=o.hair,outfit=o.outfit;
+ var legL=box(0.34,0.95,0.38,0x23232e,-0.24,0.48,0,g);
+ var legR=box(0.34,0.95,0.38,0x23232e,0.24,0.48,0,g);
+ var torso=box(0.92,1.05,0.52,outfit,0,1.48,0,g);
+ box(0.94,0.16,0.54,0xf2f0ea,0,1.98,0,g); /* 襟 */
+ var armL=box(0.3,0.95,0.34,outfit,-0.64,1.5,0,g);
+ var armR=box(0.3,0.95,0.34,outfit,0.64,1.5,0,g);
+ box(0.28,0.3,0.3,skin,-0.64,0.95,0,g);box(0.28,0.3,0.3,skin,0.64,0.95,0,g);
+ var head=new THREE.Mesh(new THREE.SphereGeometry(0.46,14,12),mat(skin));
+ head.position.set(0,2.45,0);head.castShadow=true;g.add(head);
+ /* 目 */
+ var eyeC=(o.eye===undefined?0x14141c:o.eye);
+ box(0.1,0.15,0.03,eyeC,-0.16,2.48,0.44,g);
+ box(0.1,0.15,0.03,eyeC,0.16,2.48,0.44,g);
+ var hairG=new THREE.Group();g.add(hairG);
+ var st=o.style;
+ if(st===0){ /* ツンツン */
+   for(var i=0;i<7;i++){var sp=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.62,5),mat(hair));
+     var a=(i/6-0.5)*1.9;sp.position.set(Math.sin(a)*0.38,2.92,Math.cos(a)*0.14-0.05);
+     sp.rotation.z=-a*0.7;hairG.add(sp);}
+   var cap=new THREE.Mesh(new THREE.SphereGeometry(0.48,12,8,0,Math.PI*2,0,Math.PI/2),mat(hair));
+   cap.position.set(0,2.52,0);hairG.add(cap);
+ }else if(st===1){ /* マッシュ */
+   var cap2=new THREE.Mesh(new THREE.SphereGeometry(0.5,12,9,0,Math.PI*2,0,Math.PI*0.62),mat(hair));
+   cap2.position.set(0,2.5,0);hairG.add(cap2);
+ }else if(st===2){ /* ロング */
+   var cap3=new THREE.Mesh(new THREE.SphereGeometry(0.5,12,9,0,Math.PI*2,0,Math.PI*0.6),mat(hair));
+   cap3.position.set(0,2.5,0);hairG.add(cap3);
+   box(0.86,1.5,0.24,hair,0,1.85,-0.36,hairG);
+   box(0.2,1.1,0.2,hair,-0.46,2.0,0.18,hairG);box(0.2,1.1,0.2,hair,0.46,2.0,0.18,hairG);
+ }else if(st===3){ /* ポニーテール */
+   var cap4=new THREE.Mesh(new THREE.SphereGeometry(0.5,12,9,0,Math.PI*2,0,Math.PI*0.6),mat(hair));
+   cap4.position.set(0,2.5,0);hairG.add(cap4);
+   var tail=box(0.3,1.5,0.3,hair,0,2.1,-0.55,hairG);tail.rotation.x=0.35;
+ }else if(st===4){ /* 坊主 */
+   var cap5=new THREE.Mesh(new THREE.SphereGeometry(0.47,12,8,0,Math.PI*2,0,Math.PI/2),mat(hair));
+   cap5.position.set(0,2.47,0);hairG.add(cap5);
+ }else{ /* オールバック */
+   var cap6=new THREE.Mesh(new THREE.SphereGeometry(0.5,12,9,0,Math.PI*2,0,Math.PI*0.55),mat(hair));
+   cap6.position.set(0,2.53,-0.07);hairG.add(cap6);
+ }
+ if(o.accessory===1)box(0.34,0.3,0.06,0x111111,0.17,2.5,0.43,g); /* 眼帯 */
+ if(o.accessory===2)box(0.72,0.2,0.06,0x111111,0,2.52,0.44,g); /* サングラス */
+ if(o.accessory===3){var mf=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.15,8,16),mat(0xc81e2b));
+   mf.position.set(0,2.05,0);mf.rotation.x=Math.PI/2;g.add(mf);}
+ var bw=[0.78,1,1.3,1][o.body===undefined?1:o.body]||1;
+ g.scale.set(bw,o.body===3?1.15:1,1);
+ g.traverse(function(m){if(m.isMesh)m.castShadow=true;});
+ return {group:g,legL:legL,legR:legR,armL:armL,armR:armR,head:head};
+}
+function rebuildPlayerAvatar(){
+ if(player)scene.remove(player);
+ var parts=buildAvatar({skin:SKIN_COLORS[sel.skin],hair:HAIR_COLORS[sel.hairColor],
+   outfit:OUTFIT_COLORS[sel.outfit],style:sel.hairStyle,accessory:sel.accessory,
+   eye:EYE_COLORS[sel.eye||0],body:sel.body===undefined?1:sel.body});
+ player=parts.group;playerParts=parts;
+ player.position.set(0,0,8);
+ scene.add(player);
+}
+function buildNPCs(){
+ NPCS.forEach(function(n){
+   var parts=buildAvatar({skin:0xf2c79b,hair:n.hair,outfit:n.outfit,style:n.style,accessory:n.id==="gojo"?2:0,eye:n.id==="gojo"?0x38bdf8:0x14141c,body:n.id==="todo"?2:(n.id==="gojo"?3:1)});
+   parts.group.position.set(n.x,0,n.z);
+   parts.group.rotation.y=rand(0,Math.PI*2);
+   scene.add(parts.group);
+   /* 名前マーカー */
+   var c=document.createElement("canvas");c.width=256;c.height=56;
+   var g=c.getContext("2d");g.font="bold 30px sans-serif";g.textAlign="center";
+   g.fillStyle="rgba(0,0,0,0.55)";g.fillRect(28,6,200,44);
+   g.fillStyle="#ffe9a8";g.fillText(n.name,128,38);
+   var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));
+   sp.scale.set(4.6,1.0,1);sp.position.set(0,3.6,0);parts.group.add(sp);
+   npcs3d.push({data:n,group:parts.group,parts:parts,phase:rand(0,6)});
+ });
+}
+/* ============ 敵 ============ */
+function buildCurse(color,scale,boss){
+ var g=new THREE.Group();
+ var body=new THREE.Mesh(new THREE.SphereGeometry(0.95,14,12),mat(color,{emissive:0x220011}));
+ body.position.y=1.5;body.scale.set(1,1.15,0.95);body.castShadow=true;g.add(body);
+ for(var i=0;i<5;i++){ /* 触手 */
+   var a=i/5*Math.PI*2;
+   var t=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.2,1.7,6),mat(color));
+   t.position.set(Math.cos(a)*0.85,0.75,Math.sin(a)*0.85);
+   t.rotation.z=Math.cos(a)*0.7;t.rotation.x=-Math.sin(a)*0.7;g.add(t);
+ }
+ for(var e=0;e<3;e++){ /* 複眼 */
+   var eye=new THREE.Mesh(new THREE.SphereGeometry(0.15,8,8),mat(0xff2244,{emissive:0xff2244}));
+   eye.position.set((e-1)*0.36,1.85,0.82);g.add(eye);
+ }
+ for(var f=0;f<4;f++){ /* 牙 */
+   var fang=new THREE.Mesh(new THREE.ConeGeometry(0.08,0.34,5),mat(0xf5f0e0));
+   fang.position.set(-0.3+f*0.2,1.18,0.86);fang.rotation.x=Math.PI;g.add(fang);
+ }
+ if(boss){
+   var aura=new THREE.Mesh(new THREE.SphereGeometry(1.7,16,12),
+     new THREE.MeshBasicMaterial({color:0xe11d48,transparent:true,opacity:0.16,depthWrite:false}));
+   aura.position.y=1.6;g.add(aura);
+   for(var h=0;h<2;h++){var horn=new THREE.Mesh(new THREE.ConeGeometry(0.22,1.1,6),mat(0x1a1a22));
+     horn.position.set(h===0?-0.6:0.6,2.75,0);horn.rotation.z=h===0?0.5:-0.5;g.add(horn);}
+ }
+ g.scale.setScalar(scale||1);
+ return g;
+}
+function spawnEnemy(x,z,opts){
+ opts=opts||{};
+ var ch=G?G.chapter:0;
+ var lv=1+ch*2+Math.floor((G?G.level:1)/3);
+ var boss=opts.boss?BOSSES[opts.boss]:null;
+ var hp=boss?boss.hp:(150+lv*55)*rand(0.85,1.25);
+ var atk=boss?boss.atk:(9+lv*2.6)*rand(0.85,1.2);
+ var colors=[0x4c1d95,0x14532d,0x7c2d12,0x1e3a5f,0x5b21b6];
+ var escale=boss?2.1:rand(0.9,1.35);
+ var g=buildCurse(boss?boss.color:colors[Math.floor(Math.random()*colors.length)],
+   escale,!!boss);
+ g.position.set(x,0,z);scene.add(g);
+ var e={group:g,hp:hp,maxHp:hp,atk:atk,speed:boss?4.6:rand(3.4,5.2),
+   state:"wander",tx:x,tz:z,atkCd:0,windup:0,stun:0,phase:rand(0,6),
+   boss:opts.boss||null,bossName:boss?boss.name:null,ranged:Math.random()<0.35,shootCd:rand(1,3),
+   flavor:ENEMY_FLAVORS[Math.floor(Math.random()*ENEMY_FLAVORS.length)],moveCd:rand(4,7),moveIdx:0,
+   enraged:false,baseScale:escale,hitPop:0};
+ enemies.push(e);
+ if(boss){bossRef=e;$("bossBar").style.display="block";$("bossName").textContent=boss.name;}
+ return e;
+}
+function removeEnemy(e){
+ scene.remove(e.group);
+ var i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);
+ if(bossRef===e){bossRef=null;$("bossBar").style.display="none";}
+}
+var _partGeo=null,_sparkGeo=null,_glowTex=null;
+function partGeo(){if(!_partGeo)_partGeo=new THREE.SphereGeometry(0.12,6,6);return _partGeo;}
+function sparkGeo(){if(!_sparkGeo)_sparkGeo=new THREE.BoxGeometry(0.07,0.07,0.62);return _sparkGeo;}
+function glowTexture(){
+ if(_glowTex)return _glowTex;
+ var c=document.createElement("canvas");c.width=c.height=64;
+ var g=c.getContext("2d");
+ var gr=g.createRadialGradient(32,32,2,32,32,32);
+ gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(0.35,"rgba(255,255,255,.55)");
+ gr.addColorStop(1,"rgba(255,255,255,0)");
+ g.fillStyle=gr;g.fillRect(0,0,64,64);
+ _glowTex=new THREE.CanvasTexture(c);return _glowTex;
+}
+function addParticle(m,vx,vy,vz,life,opts){
+ opts=opts||{};
+ particles.push({m:m,vx:vx,vy:vy,vz:vz,life:life,maxLife:life,
+   grow:opts.grow||0,grav:(opts.grav===undefined?12:opts.grav),
+   drag:opts.drag||0,spin:opts.spin||0,shrink:!!opts.shrink,
+   baseOpacity:(m.material&&m.material.opacity!==undefined)?m.material.opacity:1,
+   sharedGeo:!!opts.sharedGeo});
+}
+function burst(x,y,z,color,n,speed,opts){
+ opts=opts||{};n=n||14;
+ if(particles.length>MAX_PARTICLES)n=Math.max(2,Math.floor(n/4));
+ else if(particles.length+n>MAX_PARTICLES)n=Math.max(2,MAX_PARTICLES-particles.length);
+ for(var i=0;i<n;i++){
+   var m=new THREE.Mesh(partGeo(),
+     new THREE.MeshBasicMaterial({color:color,transparent:true,
+       blending:THREE.AdditiveBlending,depthWrite:false}));
+   var sc=rand(0.6,opts.big?2.6:1.7);m.scale.set(sc,sc,sc);
+   m.position.set(x+rand(-0.3,0.3),y+rand(-0.3,0.3),z+rand(-0.3,0.3));scene.add(m);
+   var a=rand(0,Math.PI*2),sp=(speed||6)*rand(0.35,1.15);
+   addParticle(m,Math.sin(a)*sp,rand(opts.upMin===undefined?1:opts.upMin,opts.upMax||8),
+     Math.cos(a)*sp,rand(0.35,opts.life||0.85),
+     {grav:(opts.grav===undefined?12:opts.grav),drag:1.4,shrink:true,sharedGeo:true});
+ }
+}
+function sparks(x,y,z,color,n,speed){
+ n=n||16;
+ if(particles.length>MAX_PARTICLES)n=Math.max(2,Math.floor(n/4));
+ for(var i=0;i<n;i++){
+   var m=new THREE.Mesh(sparkGeo(),
+     new THREE.MeshBasicMaterial({color:color,transparent:true,
+       blending:THREE.AdditiveBlending,depthWrite:false}));
+   m.position.set(x,y,z);
+   m.rotation.set(rand(0,3),rand(0,3),rand(0,3));scene.add(m);
+   var a=rand(0,Math.PI*2),sp=(speed||12)*rand(0.5,1.3);
+   addParticle(m,Math.sin(a)*sp,rand(0,7),Math.cos(a)*sp,rand(0.18,0.45),
+     {grav:7,drag:2.2,spin:rand(-14,14),shrink:true,sharedGeo:true});
+ }
+}
+function ringFx(x,z,color,maxR,life,y){
+ var m=new THREE.Mesh(new THREE.RingGeometry(0.82,1,40),
+   new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0.9,
+     side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+ m.rotation.x=-Math.PI/2;m.position.set(x,y===undefined?0.25:y,z);
+ m.scale.set(0.4,0.4,0.4);scene.add(m);
+ addParticle(m,0,0,0,life||0.55,{grow:(maxR||8)/Math.max(0.2,(life||0.55))*1.9,grav:0});
+}
+function shockwave(x,z,color,power){
+ power=power||1;
+ ringFx(x,z,color,7*power,0.5);
+ ringFx(x,z,0xffffff,4.5*power,0.38,0.4);
+ if(power>=1.3)ringFx(x,z,color,11*power,0.75,0.15);
+}
+function pillarFx(x,z,color,r,h,life){
+ var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.35,h,18,1,true),
+   new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0.4,
+     side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+ m.position.set(x,h/2,z);scene.add(m);
+ addParticle(m,0,0,0,life||0.7,{grow:1.5,grav:0,spin:2.4});
+}
+function slashArc(x,y,z,color,dir,scale){
+ for(var i=0;i<2;i++){
+   var m=new THREE.Mesh(new THREE.TorusGeometry(1.7*(scale||1),0.09,6,22,2.1),
+     new THREE.MeshBasicMaterial({color:i?0xffffff:color,transparent:true,opacity:0.95,
+       blending:THREE.AdditiveBlending,depthWrite:false}));
+   m.position.set(x,y,z);
+   m.rotation.set(rand(-0.5,0.5),dir+rand(-0.4,0.4),rand(-1.1,1.1)+i*0.55);
+   scene.add(m);
+   addParticle(m,Math.sin(dir)*3,0.6,Math.cos(dir)*3,0.28,{grav:0,spin:rand(7,13)});
+ }
+}
+function glowSprite(x,y,z,color,scale,life){
+ var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color:color,
+   transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+ sp.scale.set(scale,scale,1);sp.position.set(x,y,z);scene.add(sp);
+ addParticle(sp,0,0,0,life||0.4,{grow:2.2,grav:0});
+}
+function risingFx(x,z,color,n,r){
+ n=n||18;if(particles.length>MAX_PARTICLES)n=Math.max(2,Math.floor(n/4));
+ for(var i=0;i<n;i++){
+   var a=rand(0,Math.PI*2),rr=rand(0.3,r||2.4);
+   var m=new THREE.Mesh(partGeo(),
+     new THREE.MeshBasicMaterial({color:color,transparent:true,
+       blending:THREE.AdditiveBlending,depthWrite:false}));
+   var sc=rand(0.7,1.8);m.scale.set(sc,sc,sc);
+   m.position.set(x+Math.sin(a)*rr,rand(0.2,1),z+Math.cos(a)*rr);scene.add(m);
+   addParticle(m,rand(-0.5,0.5),rand(3.5,7.5),rand(-0.5,0.5),rand(0.5,1),
+     {grav:-2.5,drag:0.6,shrink:true,sharedGeo:true});
+ }
+}
+function letterbox(ms){
+ if(FX_REDUCED)return;
+ $("lbTop").style.height="7vh";$("lbBottom").style.height="7vh";
+ setTimeout(function(){$("lbTop").style.height="0";$("lbBottom").style.height="0";},ms||900);
+}
+function comboHit(){
+ comboCount++;comboTimer=2.6;
+ if(comboCount>=2){
+   var box=$("comboBox");box.style.display="block";
+   $("comboNum").textContent=comboCount;
+   $("comboLabel").textContent=comboCount>=20?"RAMPAGE":(comboCount>=10?"FRENZY":"HITS");
+   box.style.transform="scale("+(1+Math.min(0.5,comboCount*0.012))+") rotate(-2deg)";
+ }
+}
+function damageEnemy(e,dmg,opts){
+ opts=opts||{};
+ var critRate=P.stats?P.stats.crit:0.03;
+ if(kokusenTimer>0)critRate+=Math.min(kokusenChain,3)*0.01; /* 連鎖中も最大+3%まで */
+ critRate=Math.min(critRate,0.35);
+ var crit=!opts.noCrit&&Math.random()<critRate;
+ var ex=e.group.position.x,ez=e.group.position.z;
+ if(crit){
+   dmg*=2.4;G.kokusen++;
+   kokusenChain=(kokusenTimer>0)?kokusenChain+1:1;kokusenTimer=4;
+   flashScreen("#1a0208",0.72,0.5);
+   var tenyoCrit=isTenyo(G.sel);
+   bigText(tenyoCrit?(kokusenChain>=2?"急所直撃 ×"+kokusenChain:"急所直撃")
+     :(kokusenChain>=2?"黒閃 ×"+kokusenChain:"黒閃"),800,
+     tenyoCrit?"HEAVENLY RESTRICTION":"BLACK FLASH");
+   shake=Math.max(shake,0.95);hitStop(0.12,230);punchZoom(1);
+   letterbox(650);sfx("kokusen");
+   if(navigator.vibrate)navigator.vibrate([50,30,90]);
+   burst(ex,2.1,ez,0x050508,34,12,{big:true,life:1});
+   burst(ex,2.1,ez,0xe11d48,30,11,{big:true});
+   sparks(ex,2.1,ez,0xff2244,30,17);sparks(ex,2.1,ez,0xffffff,14,13);
+   shockwave(ex,ez,0xe11d48,1.6);pillarFx(ex,ez,0xe11d48,1.5,8,0.6);
+   slashArc(ex,2.1,ez,0xe11d48,P.face,1.7);
+   glowSprite(ex,2.1,ez,0xff2244,7,0.45);
+ }else{
+   sparks(ex,1.9,ez,0xc4b5fd,7,9);
+ }
+ e.hp-=dmg;e.hitPop=1;comboHit();
+ if(player&&!e.boss){ /* ノックバックの手応え */
+   var ka=Math.atan2(ex-player.position.x,ez-player.position.z);
+   e.group.position.x+=Math.sin(ka)*(crit?1.6:0.55);
+   e.group.position.z+=Math.cos(ka)*(crit?1.6:0.55);
+   collide(e.group.position,1);
+ }
+ burst(ex,1.8,ez,crit?0xff2244:0x9d6bff,crit?20:10,crit?9:6);
+ floatText(e.group.position,Math.round(dmg)+(crit?(isTenyo(G.sel)?" 急所直撃!":" 黒閃!"):""),
+   crit?"#ff4455":(dmg>=P.stats.atk*2?"#ffd34d":"#ffffff"),crit?1.9:1);
+ if(e.boss&&!e.enraged&&e.hp<e.maxHp*0.4){
+   e.enraged=true;e.speed*=1.35;e.atk*=1.3;
+   toast(e.bossName+" が激昂した！");bigText("激昂",900,"ENRAGED");
+   shake=0.85;sfx("boom");flashScreen("#7f1d1d",0.45,0.5);
+   pillarFx(e.group.position.x,e.group.position.z,0xef4444,2.6,11,0.9);
+   shockwave(e.group.position.x,e.group.position.z,0xef4444,1.8);
+   burst(e.group.position.x,2.6,e.group.position.z,0xef4444,44,12,{big:true});
+ }
+ if(e.hp<=0)killEnemy(e);
+ else{
+   e.state="chase";
+   if(e.boss&&!e.spareOffered&&e.hp<=e.maxHp*0.15&&mode==="play"){
+     e.spareOffered=true;
+     offerBossSpare(e);
+   }
+ }
+}
+function offerBossSpare(e){
+ var name=e.bossName;
+ showDialogue(name+"（瀕死）",
+   name+"が膝をついた。とどめを刺すか、封印して見逃すか。選択は物語を変える。",
+   [{t:"とどめを刺す（祓う）",fx:"ruthless:+1",fn:function(){mode="play";toast("とどめを刺す構えを取った");}},
+    {t:"封印して見逃す",fn:function(){mode="play";resolveBossSpare(e);}}]);
+}
+function resolveBossSpare(e){
+ var bossId=e.boss,name=e.bossName;
+ burst(e.group.position.x,2,e.group.position.z,0x4ade80,54,12,{big:true});
+ ringFx(e.group.position.x,e.group.position.z,0x4ade80,11,0.8);
+ pillarFx(e.group.position.x,e.group.position.z,0x4ade80,2.4,11,0.9);
+ letterbox(1000);hitStop(0.3,260);
+ removeEnemy(e);
+ G.mercy+=2;G.spared++;G.flags[bossId+"_spared"]=true;
+ G.money+=4000;G.stones+=8;
+ bigText("封印完了",1500,"SEALED");sfx("level");
+ toast(name+"を封印した。慈悲+2 報酬+4,000円 呪石+8");
+ if(bossId==="sukuna")G.endingPending=computeEnding(true);
+ var step=currentStep();
+ if(step&&step.type==="boss")advanceStep();
+ updateHUD();saveGame();
+}
+function computeEnding(sparedFinal){
+ var aff=totalAffinity();
+ if(has(G.sel.debuffs,"finger")&&G.flags.finger_kept&&G.mercy<=1)
+   return {title:"宿儺の器エンディング",desc:"指を集め、力に溺れたあなたの中で、呪いの王が目覚める。街は静まり返り、新たな伝説が始まった…。"};
+ if(sparedFinal&&G.mercy>=4)
+   return {title:"救済エンディング",desc:"呪いすら救おうとしたあなたの慈悲が、宿儺の心に小さな亀裂を入れた。呪いと人が共にある未来への、最初の一歩。"};
+ if(aff>=8)
+   return {title:"仲間エンディング",desc:"一人では届かなかった勝利を、仲間との絆が掴んだ。高専の仲間たちと笑い合う日常が、かけがえのない報酬だ。"};
+ if(G.ruthless>=4)
+   return {title:"孤高の最強エンディング",desc:"容赦なく呪いを祓い続けたあなたは、五条悟に並ぶ最強と呼ばれるようになった。だがその背中は、少しだけ寂しい。"};
+ if(G.flags.resolve)
+   return {title:"王道エンディング",desc:"人を守るために戦い抜いたあなたは、特級術師として街の平和を守り続ける。物語はまだ続く。"};
+ return {title:"新たな日常エンディング",desc:"激戦を終え、あなたは特級術師に認定された。明日からも任務は続くが、今日はゆっくり休もう。"};
+}
+function killEnemy(e){
+ var kx=e.group.position.x,kz=e.group.position.z;
+ var isBoss=!!e.boss;
+ if(isBoss){
+   hitStop(0.16,520);letterbox(1500);punchZoom(1.2);
+   flashScreen("#ffffff",0.9,0.7);shake=Math.max(shake,1.25);
+   bigText("祓除完了",1700,e.bossName);sfx("bossKill");
+   if(navigator.vibrate)navigator.vibrate([90,50,90,50,180]);
+   burst(kx,2.4,kz,0xe879f9,60,15,{big:true,life:1.2});
+   burst(kx,2.4,kz,0xffd34d,44,13,{big:true,life:1.1});
+   sparks(kx,2.4,kz,0xffffff,42,20);
+   shockwave(kx,kz,0xe879f9,2.4);pillarFx(kx,kz,0xe879f9,3.2,15,1.1);
+   glowSprite(kx,2.6,kz,0xe879f9,13,0.8);
+   [0.22,0.45,0.7].forEach(function(d,i){
+     pendingFx.push({timer:d,fn:function(){
+       burst(kx+rand(-3,3),2.2,kz+rand(-3,3),[0x38bdf8,0xffd34d,0xe11d48][i],36,12,{big:true});
+       ringFx(kx,kz,[0x38bdf8,0xffd34d,0xe11d48][i],13+i*4,0.7);}});});
+ }else{
+   burst(kx,1.6,kz,0x7c3aed,30,10,{big:true});
+   sparks(kx,1.8,kz,0xc4b5fd,16,12);
+   ringFx(kx,kz,0x7c3aed,5.5,0.5);glowSprite(kx,1.8,kz,0x7c3aed,5,0.4);
+   sfx("boom");
+ }
+ removeEnemy(e);
+ if(!G)return;
+ G.totalKills++;
+ var rewardMul=P.stats.rewardMul;
+ var money=Math.round((isBoss?8000:rand(250,650))*rewardMul);
+ var stones=Math.random()<0.4?Math.round(rand(1,3)*rewardMul):0;
+ G.money+=money;G.stones+=stones;
+ if(isBoss)suppressLevelText=true; /* 祓除完了表示を上書きしない */
+ gainExp(isBoss?260:34+G.chapter*10);
+ suppressLevelText=false;
+ P.domain=clamp(P.domain+(isBoss?60:11),0,100);
+ toast((isBoss?"特級呪霊を祓った！":"呪霊を祓った")+" +"+money+"円"+(stones?" 呪石+"+stones:""));
+ if(isBoss&&e.boss==="sukuna")G.endingPending=computeEnding(false);
+ var step=currentStep();
+ if(step&&step.type==="kill"){G.kills++;if(G.kills>=step.n)advanceStep();}
+ if(step&&step.type==="boss"&&isBoss){G.bossKills++;advanceStep();}
+ updateHUD();saveGame();
+}
+function gainExp(n){
+ G.exp+=n;
+ var need=G.level*120;
+ while(G.exp>=need){G.exp-=need;G.level++;need=G.level*120;
+   P.stats=deriveStats(G.sel,G.level,G.gachaBonus);
+   P.hp=P.stats.maxHp;P.ce=P.stats.maxCe;
+   if(!suppressLevelText)bigText("LEVEL UP  Lv"+G.level,1200,"LEVEL UP");sfx("level");
+   pillarFx(player.position.x,player.position.z,0xffd34d,2,10,0.9);
+   ringFx(player.position.x,player.position.z,0xffd34d,8,0.7);
+   risingFx(player.position.x,player.position.z,0xffd34d,34,2.6);
+   burst(player.position.x,2,player.position.z,0xffd34d,34,8,{big:true});
+ }
+}
+function hurtPlayer(dmg){
+ if(P.invuln>0||mode!=="play")return;
+ var real=Math.max(1,dmg-P.stats.def*0.55);
+ P.hp-=real;shake=Math.max(shake,0.5);sfx("hurt");punchZoom(0.45);
+ comboCount=0;comboTimer=0;$("comboBox").style.display="none";
+ var hf=$("hurtFlash");hf.style.transition="none";hf.style.opacity=FX_REDUCED?"0.35":"0.9";
+ requestAnimationFrame(function(){hf.style.transition="opacity .55s";hf.style.opacity="0";});
+ burst(player.position.x,1.8,player.position.z,0xff5566,16,7);
+ sparks(player.position.x,1.9,player.position.z,0xff8899,12,10);
+ slashArc(player.position.x,1.9,player.position.z,0xff4455,P.face+Math.PI,1);
+ if(navigator.vibrate)navigator.vibrate(45);
+ floatText(player.position,"-"+Math.round(real),"#ff8899",1.25);
+ P.invuln=0.45;
+ if(P.hp<=0){P.hp=0;playerDeath();}
+ updateHUD();
+}
+function playerDeath(){
+ mode="dead";bigText("重傷…",1600);sfx("domain");
+ setTimeout(function(){
+   showDialogue("家入硝子","…生きてる。運がいいね。高専まで運んどいた。無理は禁物だよ。",
+     [{t:"ありがとうございます",fn:function(){
+        player.position.set(0,0,8);P.hp=P.stats.maxHp;P.ce=P.stats.maxCe;
+        G.money=Math.max(0,G.money-1000);mode="play";updateHUD();saveGame();
+        toast("治療費 -1,000円");
+     }}]);
+ },900);
+}
+/* 浮遊ダメージ数字 */
+var floaters=[];
+function floatText(pos,text,color,scale){
+ scale=scale||1;
+ var c=document.createElement("canvas");c.width=300;c.height=84;
+ var g=c.getContext("2d");g.font="900 46px sans-serif";g.textAlign="center";
+ g.shadowColor=color;g.shadowBlur=14;
+ g.strokeStyle="#000";g.lineWidth=8;g.strokeText(text,150,56);
+ g.fillStyle=color;g.fillText(text,150,56);
+ var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));
+ sp.scale.set(0.4,0.12,1);
+ sp.position.set(pos.x+rand(-0.7,0.7),3.5,pos.z+rand(-0.4,0.4));scene.add(sp);
+ floaters.push({sp:sp,life:0.95,maxLife:0.95,scale:scale,vx:rand(-0.8,0.8)});
+}
+/* ============ 戦闘アクション ============ */
+function nearestEnemy(maxD){
+ var best=null,bd=maxD||1e9;
+ enemies.forEach(function(e){var d=dist2d(player.position,e.group.position);
+   if(d<bd){bd=d;best=e;}});
+ return best?{e:best,d:bd}:null;
+}
+function doAttack(){
+ if(mode!=="play"||P.atkAnim>0.18)return;
+ P.atkAnim=0.34;
+ var near=nearestEnemy(4.6);
+ if(near)P.face=Math.atan2(near.e.group.position.x-player.position.x,
+                     near.e.group.position.z-player.position.z);
+ slashArc(player.position.x+Math.sin(P.face)*1.9,1.9,
+   player.position.z+Math.cos(P.face)*1.9,0x7dd3fc,P.face,1.15);
+ sparks(player.position.x+Math.sin(P.face)*2.2,1.9,
+   player.position.z+Math.cos(P.face)*2.2,0xbae6fd,6,8);
+ sfx(near?"slash":"whoosh");
+ if(near){
+   shake=Math.max(shake,0.22);hitStop(0.5,42);
+   damageEnemy(near.e,P.stats.atk*atkMul()*rand(0.9,1.15));
+   P.ce=clamp(P.ce+4,0,P.stats.maxCe);
+   P.domain=clamp(P.domain+2.5,0,100);
+ }
+ updateHUD();
+}
+/* ============ 技エフェクト ============ */
+function atkMul(){return P.buffTimer>0?1.35:1;}
+function aoeBlast(x,z,r,color,dmg,opts){
+ opts=opts||{};
+ var ring=new THREE.Mesh(new THREE.SphereGeometry(r,18,12),
+   new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:0.42,depthWrite:false}));
+ ring.position.set(x,2,z);scene.add(ring);
+ addParticle(ring,0,0,0,0.5,{grow:1.9,grav:0});
+ burst(x,2,z,color,42,13,{big:true});
+ sparks(x,2,z,color,24,16);
+ shockwave(x,z,color,Math.max(0.8,r/7));
+ pillarFx(x,z,color,Math.max(1.2,r*0.32),7+r*0.35,0.6);
+ glowSprite(x,2.4,z,color,r*1.5,0.45);
+ shake=Math.max(shake,r>=9?0.8:0.55);sfx("boom");
+ if(r>=9){hitStop(0.35,110);punchZoom(0.7);flashScreen(hexCss(color),0.35,0.4);}
+ enemies.slice().forEach(function(e){
+   if(dist2d({x:x,z:z},e.group.position)<r+1.5){
+     if(opts.pull){e.group.position.x+=(x-e.group.position.x)*0.75;
+       e.group.position.z+=(z-e.group.position.z)*0.75;}
+     if(opts.push){var a=Math.atan2(e.group.position.x-x,e.group.position.z-z);
+       e.group.position.x+=Math.sin(a)*9;e.group.position.z+=Math.cos(a)*9;
+       collide(e.group.position,1);}
+     if(opts.stun)e.stun=Math.max(e.stun,opts.stun);
+     if(dmg>0)damageEnemy(e,dmg*rand(0.9,1.1),opts);
+   }});
+}
+function fireProjectile(fromX,fromZ,dir,opts){
+ var m=new THREE.Mesh(new THREE.SphereGeometry(opts.size||0.42,12,12),
+   new THREE.MeshBasicMaterial({color:opts.color,transparent:true,opacity:0.95,
+     blending:THREE.AdditiveBlending,depthWrite:false}));
+ m.position.set(fromX,1.9,fromZ);scene.add(m);
+ var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color:opts.color,
+   transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false}));
+ var hs=(opts.size||0.42)*7;halo.scale.set(hs,hs,1);m.add(halo);
+ burst(fromX,1.9,fromZ,opts.color,10,6);
+ projectiles.push({m:m,vx:Math.sin(dir)*(opts.speed||34),vz:Math.cos(dir)*(opts.speed||34),
+   dmg:opts.dmg,friendly:opts.friendly,life:opts.life||1.4,pierce:opts.pierce,
+   status:opts.status,hitSet:{},color:opts.color,size:opts.size||0.42,trailT:0});
+}
+function slashFx(x,z,color){
+ for(var i=0;i<5;i++){
+   var m=box(0.13,4.4,0.13,color,x+rand(-2,2),2.1,z+rand(-2,2),scene);
+   m.rotation.z=rand(-1,1);m.rotation.x=rand(-0.4,0.4);
+   m.material=new THREE.MeshBasicMaterial({color:i?color:0xffffff,transparent:true,
+     blending:THREE.AdditiveBlending,depthWrite:false});
+   addParticle(m,rand(-2,2),0,rand(-2,2),0.34,{grav:0,spin:rand(-6,6)});
+ }
+ sparks(x,2.1,z,color,18,14);
+ slashArc(x,2.1,z,color,rand(0,6.28),1.4);
+}
+function currentTech(){if(isTenyo(G.sel))return TENYO_TECH;
+ return TECHNIQUES.filter(function(t){return t.id===G.sel.technique;})[0];}
+function currentMove(){var t=currentTech();return t.moves[clamp(P.moveIdx,0,t.moves.length-1)];}
+var moveBoxKey="";
+var creationWarn="";
+function renderMoveBox(){
+ if(!G)return;
+ var t=currentTech();
+ var key=t.id+"|"+P.moveIdx+"|"+(P.cdTech>0?Math.ceil(P.cdTech):0);
+ if(key===moveBoxKey)return;moveBoxKey=key;
+ $("moveBox").innerHTML=t.moves.map(function(m,i){
+   return "<button data-move='"+i+"' class='"+(i===P.moveIdx?"sel":"")+"' "+
+     (P.cdTech>0&&i===P.moveIdx?"disabled":"")+">"+(i+1)+" "+m.name+
+     (P.cdTech>0&&i===P.moveIdx?" "+Math.ceil(P.cdTech):"")+"</button>";
+ }).join("");
+ $("moveBox").querySelectorAll("button").forEach(function(b){
+   b.onclick=function(){P.moveIdx=parseInt(b.dataset.move,10);moveBoxKey="";renderMoveBox();sfx("tech");};
+ });
+}
+function doTechnique(){
+ if(mode!=="play"||P.cdTech>0)return;
+ var tech=currentTech(),move=currentMove();
+ var cost=Math.round(move.ce*P.stats.ceCostMul);
+ if(P.ce<cost){toast("呪力が足りない（必要 "+cost+"）");return;}
+ P.ce-=cost;P.cdTech=move.cd;sfx("tech");
+ var isBig=move.power>=2.6||move.kind==="purple"||move.kind==="meteor";
+ bigText(move.name,isBig?1050:750,tech.name);
+ ringFx(player.position.x,player.position.z,move.color,isBig?7:4.5,0.55);
+ risingFx(player.position.x,player.position.z,move.color,isBig?30:16,2);
+ glowSprite(player.position.x,2,player.position.z,move.color,isBig?7:4.5,0.4);
+ if(isBig){letterbox(700);punchZoom(0.65);shake=Math.max(shake,0.4);}
+ var near=nearestEnemy(34);
+ if(near)P.face=Math.atan2(near.e.group.position.x-player.position.x,
+                           near.e.group.position.z-player.position.z);
+ var dmg=P.stats.atk*move.power*atkMul();
+ if(!isTenyo(G.sel)&&has(G.sel.debuffs,"vow"))dmg*=1.3;
+ var px=player.position.x,pz=player.position.z;
+ var tx=near?near.e.group.position.x:px+Math.sin(P.face)*8;
+ var tz=near?near.e.group.position.z:pz+Math.cos(P.face)*8;
+ if(move.kind==="aoe"||move.kind==="pull"||move.kind==="push"){
+   var cx2=move.kind==="pull"?px+Math.sin(P.face)*3:(move.kind==="push"?px:tx);
+   var cz2=move.kind==="pull"?pz+Math.cos(P.face)*3:(move.kind==="push"?pz:tz);
+   aoeBlast(cx2,cz2,move.kind==="pull"?17:(move.kind==="push"?10:7),move.color,dmg,
+     {pull:move.kind==="pull",push:move.kind==="push"});
+   if(move.name==="潰れろ"){P.hp=Math.max(1,P.hp-P.stats.maxHp*0.04);
+     toast("呪言の反動で喉を痛めた");}
+ }else if(move.kind==="purple"){
+   flashScreen("#7c3aed",0.65,0.55);shake=1;sfx("domain");hitStop(0.3,160);
+   pillarFx(px,pz,0x7c3aed,1.8,10,0.8);shockwave(px,pz,0x7c3aed,1.5);
+   var dir=Math.atan2(tx-px,tz-pz);
+   fireProjectile(px,pz,dir,{color:0x7c3aed,size:1.15,speed:30,dmg:dmg,friendly:true,pierce:true,life:1.6});
+   burst(px,2.2,pz,0x2563eb,26,9,{big:true});burst(px,2.2,pz,0xe11d48,26,9,{big:true});
+   sparks(px,2.2,pz,0xa78bfa,26,15);
+ }else if(move.kind==="meteor"){
+   toast("炎の矢が降り注ぐ！");
+   pendingFx.push({timer:0.65,fn:function(){
+     aoeBlast(tx,tz,9,0xf97316,dmg,{});flashScreen("#f97316",0.6,0.5);sfx("domain");}});
+   burst(tx,7,tz,0xf97316,20,5);
+ }else if(move.kind==="slash"||move.kind==="pierce"){
+   var dir2=Math.atan2(tx-px,tz-pz);
+   fireProjectile(px,pz,dir2,{color:move.color,size:move.kind==="slash"?0.3:0.4,
+     speed:move.kind==="pierce"?52:42,dmg:dmg,friendly:true,pierce:true,life:1.2});
+   if(move.kind==="slash")slashFx(px+Math.sin(dir2)*3,pz+Math.cos(dir2)*3,move.color);
+ }else if(move.kind==="stun"){
+   bigText(move.name,800);
+   aoeBlast(px,pz,12,move.color,dmg,{stun:2.8});
+ }else if(move.kind==="swap"||move.kind==="swapaoe"){
+   if(near){
+     var ex=near.e.group.position.x,ez=near.e.group.position.z;
+     burst(px,1.8,pz,0xffffff,18,7);sfx("crit");
+     player.position.set(ex,0,ez);near.e.group.position.set(px,0,pz);
+     burst(ex,1.8,ez,0xffffff,18,7);
+     damageEnemy(near.e,dmg);
+     if(move.kind==="swapaoe")aoeBlast(ex,ez,6,move.color,dmg*0.7,{});
+   }else toast("入れ替える相手がいない");
+ }else if(move.kind==="feint"){
+   P.invuln=Math.max(P.invuln,1.2);P.domain=clamp(P.domain+18,0,100);
+   burst(px,1.8,pz,0xfde68a,24,8);toast("拍手フェイント！無敵＋領域ゲージUP");
+ }else if(move.kind==="buff"){
+   P.buffTimer=12;burst(px,2,pz,0xef4444,28,7);
+   toast("赤鱗躍動！攻撃・速度UP（12秒）");sfx("level");
+ }else if(move.kind==="supply"){
+   G.potions+=2;G.stones+=3;toast("物資を構築した（回復薬+2 呪石+3）");sfx("gacha");
+ }else if(move.kind==="summon"){
+   var colors={"玉犬":0x22222e,"鵺":0x92400e,"蝦蟇":0x16a34a,"人形":0x0ea5e9};
+   var dog=buildAvatar({skin:colors[move.summon]||0x22222e,hair:0x111118,
+     outfit:colors[move.summon]||0x111118,style:4,accessory:0});
+   dog.group.scale.set(1,move.summon==="鵺"?0.8:0.62,1.25);
+   dog.group.position.set(px+2,move.summon==="鵺"?3.2:0,pz+2);scene.add(dog.group);
+   allies.push({group:dog.group,life:18,atkCd:0,name:move.summon,
+     atkMul:move.power,flying:move.summon==="鵺",bind:move.summon==="蝦蟇"});
+   burst(px+2,1.6,pz+2,move.color,24,7);
+ }else if(move.kind==="critstrike"){
+   if(near){P.face=Math.atan2(near.e.group.position.x-px,near.e.group.position.z-pz);
+     var saved=P.stats.crit;var tenyoMove=isTenyo(G.sel);P.stats.crit=Math.min(tenyoMove?0.35:0.28,saved+(tenyoMove?0.22:0.17));
+     damageEnemy(near.e,dmg);P.stats.crit=saved;}
+   else toast("相手がいない");
+ }else if(move.kind==="rush"){
+   P.vx=Math.sin(P.face)*28;P.vz=Math.cos(P.face)*28;
+   P.invuln=Math.max(P.invuln,0.4);
+   for(var i=0;i<5;i++)pendingFx.push({timer:i*0.07,fn:function(){
+     burst(player.position.x,1.4,player.position.z,move.color,7,5);}});
+   enemies.slice().forEach(function(e){
+     if(dist2d(player.position,e.group.position)<6)damageEnemy(e,dmg);});
+ }
+ P.domain=clamp(P.domain+5,0,100);
+ moveBoxKey="";renderMoveBox();
+ updateHUD();
+}
+function doDodge(){
+ if(mode!=="play"||P.cdDodge>0)return;
+ P.cdDodge=0.9;P.invuln=Math.max(P.invuln,0.42);
+ var dir=P.face;
+ var mv=moveVector();
+ if(mv.x||mv.z)dir=Math.atan2(mv.x,mv.z);
+ P.vx=Math.sin(dir)*30;P.vz=Math.cos(dir)*30;
+ burst(player.position.x,0.7,player.position.z,0x9fd8ff,14,5);
+ ringFx(player.position.x,player.position.z,0x9fd8ff,3.6,0.4);
+ for(var di=0;di<4;di++)(function(di){
+   pendingFx.push({timer:di*0.045,fn:function(){
+     glowSprite(player.position.x,1.7,player.position.z,0x7dd3fc,3.2-di*0.5,0.32);
+     sparks(player.position.x,1.2,player.position.z,0xbae6fd,4,5);}});
+ })(di);
+ sfx("whoosh");
+}
+function doHeal(){
+ if(mode!=="play")return;
+ var canReverse=!isTenyo(G.sel)&&has(G.sel.buffs,"hanten"); /* 天与呪縛は反転術式不可、回復薬のみ */
+ if(canReverse){
+   var cost=Math.round(26*P.stats.ceCostMul);
+   if(P.ce<cost){toast("呪力が足りない");return;}
+   P.ce-=cost;
+   var amt=P.stats.maxHp*0.38*P.stats.healMul;
+   P.hp=clamp(P.hp+amt,0,P.stats.maxHp);
+   burst(player.position.x,2,player.position.z,0x4ade80,30,7);
+   risingFx(player.position.x,player.position.z,0x4ade80,30,2.2);
+   ringFx(player.position.x,player.position.z,0x4ade80,5,0.6);
+   bigText("反転術式",800,"REVERSE CURSED TECHNIQUE");sfx("heal");
+ }else if(G.potions>0){
+   G.potions--;
+   var amt2=P.stats.maxHp*0.35*P.stats.healMul;
+   P.hp=clamp(P.hp+amt2,0,P.stats.maxHp);
+   burst(player.position.x,2,player.position.z,0x4ade80,18,6);
+   toast("回復薬を使った（残り "+G.potions+"）");sfx("heal");
+ }else{toast("回復手段がない。購買で回復薬を買おう");return;}
+ updateHUD();saveGame();
+}
+function doDomain(){
+ if(mode!=="play")return;
+ if(isTenyo(G.sel)){ /* 領域展開は不可。集中ゲージで体術・全解放 */
+   if(P.domain<100){toast("集中が溜まっていない（"+Math.floor(P.domain)+"％）※天与呪縛は領域展開不可");return;}
+   P.domain=0;sfx("boom");shake=1.1;hitStop(0.18,320);punchZoom(1);
+   letterbox(1300);flashScreen("#450a0a",0.7,0.7);
+   bigText("天与呪縛・全解放",1500,"HEAVENLY RESTRICTION");
+   var tx0=player.position.x,tz0=player.position.z;
+   P.invuln=Math.max(P.invuln,1.2);
+   shockwave(tx0,tz0,0xe11d48,2.6);
+   burst(tx0,2.4,tz0,0xe11d48,60,15,{big:true,life:1.1});
+   sparks(tx0,2.4,tz0,0xffffff,44,19);
+   ringFx(tx0,tz0,0xf8fafc,18,0.7,0.5);
+   enemies.slice().forEach(function(e){
+     if(dist2d(player.position,e.group.position)<17){
+       slashFx(e.group.position.x,e.group.position.z,0xe11d48);
+       damageEnemy(e,P.stats.atk*6,{noCrit:true});}});
+   if(navigator.vibrate)navigator.vibrate([90,50,140]);
+   updateHUD();return;
+ }
+ if(P.domain<100){toast("領域ゲージが溜まっていない（"+Math.floor(P.domain)+"％）");return;}
+ P.domain=0;sfx("domain");shake=1.2;hitStop(0.22,380);punchZoom(1.1);
+ letterbox(1600);flashScreen("#2a0a3a",0.78,0.8);
+ bigText("領域展開",1700,"DOMAIN EXPANSION");
+ var dx0=player.position.x,dz0=player.position.z;
+ var dome=new THREE.Mesh(new THREE.SphereGeometry(17,24,16,0,Math.PI*2,0,Math.PI/2),
+   new THREE.MeshBasicMaterial({color:0x12081f,transparent:true,opacity:0.72,side:THREE.DoubleSide,depthWrite:false}));
+ dome.position.set(dx0,0,dz0);scene.add(dome);
+ addParticle(dome,0,0,0,2.4,{grav:0,spin:0.5});
+ var dome2=new THREE.Mesh(new THREE.SphereGeometry(15.4,20,14,0,Math.PI*2,0,Math.PI/2),
+   new THREE.MeshBasicMaterial({color:0x7c3aed,transparent:true,opacity:0.28,side:THREE.DoubleSide,
+     blending:THREE.AdditiveBlending,depthWrite:false}));
+ dome2.position.set(dx0,0,dz0);scene.add(dome2);
+ addParticle(dome2,0,0,0,2.1,{grav:0,spin:-0.8,grow:0.25});
+ pillarFx(dx0,dz0,0xe879f9,3.4,17,1.2);
+ shockwave(dx0,dz0,0xe879f9,2.6);
+ burst(dx0,3,dz0,0xe879f9,64,15,{big:true,life:1.1});
+ sparks(dx0,3,dz0,0xf0abfc,44,19);
+ risingFx(dx0,dz0,0xe879f9,42,7);
+ glowSprite(dx0,3,dz0,0xe879f9,15,0.8);
+ enemies.slice().forEach(function(e){
+   if(dist2d(player.position,e.group.position)<19){
+     slashFx(e.group.position.x,e.group.position.z,0xe879f9);
+     damageEnemy(e,P.stats.atk*7,{noCrit:true});}});
+ [0.25,0.5].forEach(function(d){
+   pendingFx.push({timer:d,fn:function(){
+     ringFx(dx0,dz0,0xe879f9,18,0.7,0.5);
+     burst(dx0,4,dz0,0xa78bfa,36,13,{big:true});}});});
+ if(navigator.vibrate)navigator.vibrate([90,50,140,50,90]);
+ updateHUD();
+}
+/* ============ ストーリー進行 ============ */
+function currentStep(){
+ if(!G||G.cleared)return null;
+ var ch=CHAPTERS[G.chapter];if(!ch)return null;
+ return ch.steps[G.step]||null;
+}
+function stepTarget(){
+ var s=currentStep();if(!s)return null;
+ if(s.type==="talk"||s.type==="branch"){
+   var n=NPCS.filter(function(x){return x.id===s.npc;})[0];
+   return n?{x:n.x,z:n.z,label:n.name}:null;
+ }
+ if(s.type==="boss"){
+   if(bossRef)return{x:bossRef.group.position.x,z:bossRef.group.position.z,label:BOSSES[s.boss].name};
+   var spots={jogo:{x:86,z:-64},mahito:{x:-88,z:62},sukuna:{x:0,z:-116}};
+   return{x:spots[s.boss].x,z:spots[s.boss].z,label:BOSSES[s.boss].name};
+ }
+ var near=nearestEnemy(1e9);
+ if(near)return{x:near.e.group.position.x,z:near.e.group.position.z,label:"呪霊"};
+ return{x:78,z:58,label:"繁華街"};
+}
+function advanceStep(){
+ var ch=CHAPTERS[G.chapter];
+ G.step++;G.kills=0;
+ var reward=1500+G.chapter*1200;
+ G.money+=reward;G.stones+=5;
+ toast("任務完了！ +"+reward+"円 呪石+5");sfx("level");
+ if(G.step>=ch.steps.length){
+   G.chapter++;G.step=0;
+   if(G.chapter>=CHAPTERS.length){
+     G.cleared=true;
+     G.ending=G.endingPending||computeEnding(false);
+     bigText("特級術師 認定",2200);
+     setTimeout(function(){
+       showDialogue("🏆 "+G.ending.title,
+         G.ending.desc+"\n\n【記録】慈悲 "+G.mercy+" / 容赦なさ "+G.ruthless+
+         " / 見逃した数 "+G.spared+" / 仲間との絆 合計"+totalAffinity()+
+         "\nこれからは自由任務で街を守ろう。別の選択で、別の結末も見られる。",
+         [{t:"了解！",fn:function(){mode="play";}}]);
+     },1200);
+   }else{
+     bigText(CHAPTERS[G.chapter].title,2000);
+     toast("等級が上がった："+gradeFor(G.chapter,G.level));
+   }
+ }
+ maybeSpawnBoss();
+ P.moveIdx=0;moveBoxKey="";renderMoveBox();
+ updateHUD();saveGame();
+}
+function maybeSpawnBoss(){
+ var s=currentStep();
+ if(s&&s.type==="boss"&&!bossRef){
+   var spots={jogo:{x:86,z:-64},mahito:{x:-88,z:62},sukuna:{x:0,z:-116}};
+   var p=spots[s.boss];
+   var be=spawnEnemy(p.x,p.z,{boss:s.boss});
+   bigText(BOSSES[s.boss].name,1900,"WARNING");sfx("domain");shake=0.95;
+   letterbox(1300);flashScreen("#450a0a",0.55,0.6);
+   pillarFx(be.group.position.x,be.group.position.z,0xe11d48,3.4,15,1.1);
+   shockwave(be.group.position.x,be.group.position.z,0xe11d48,2.2);
+   burst(be.group.position.x,3,be.group.position.z,0xe11d48,52,13,{big:true});
+   toast(BOSSES[s.boss].desc);
+ }
+}
+function applyFx(fx){
+ if(!fx||!G)return;
+ fx.split(";").forEach(function(part){
+   var p=part.split(":");
+   if(p[0]==="aff"){G.affinity[p[1]]=(G.affinity[p[1]]||0)+parseInt(p[2],10);
+     var n=NPCS.filter(function(x){return x.id===p[1];})[0];
+     toast((n?n.name:p[1])+"との絆が深まった");}
+   else if(p[0]==="flag")G.flags[p[1]]=true;
+   else if(p[0]==="money")G.money=Math.max(0,G.money+parseInt(p[1],10));
+   else if(p[0]==="stones")G.stones+=parseInt(p[1],10);
+   else if(p[0]==="mercy")G.mercy+=parseInt(p[1],10);
+   else if(p[0]==="ruthless")G.ruthless+=parseInt(p[1],10);
+   else if(p[0]==="potion")G.potions+=parseInt(p[1],10);
+ });
+ updateHUD();saveGame();
+}
+function totalAffinity(){var t=0;if(G)for(var k in G.affinity)t+=G.affinity[k];return t;}
+function bestFriend(){
+ var best=null,bv=0;if(!G)return null;
+ for(var k in G.affinity)if(G.affinity[k]>bv){bv=G.affinity[k];best=k;}
+ return best?NPCS.filter(function(x){return x.id===best;})[0]:null;
+}
+function showDialogue(name,text,choices){
+ mode="dialogue";
+ $("dlgName").textContent=name;
+ $("dlgText").textContent=text;
+ var box=$("dlgChoices");box.innerHTML="";
+ choices.forEach(function(c){
+   var b=document.createElement("button");b.className="btn";b.textContent=c.t;
+   b.onclick=function(){
+     sfx("tech");applyFx(c.fx);
+     if(c.r){showDialogue(name,c.r,[{t:"（続ける）",fn:c.fn||function(){mode="play";}}]);}
+     else{$("dialogue").style.display="none";if(c.fn)c.fn();else mode="play";}
+   };
+   box.appendChild(b);
+ });
+ $("dialogue").style.display="flex";
+}
+function talkTo(npc){
+ var s=currentStep();
+ if(s&&(s.type==="talk"||s.type==="branch")&&s.npc===npc.id&&s.dlg){
+   showDialogue(s.dlg.name,s.dlg.text,s.dlg.choices.map(function(c){
+     return{t:c.t,r:c.r,fx:c.fx,fn:function(){mode="play";advanceStep();}};
+   }));
+ }else{
+   var line=npc.lines[Math.floor(Math.random()*npc.lines.length)];
+   if((G.affinity[npc.id]||0)>=2)line+="\n（絆が深まっている。戦闘では援護してくれる）";
+   var extra="";
+   if(npc.id==="shoko"){P.hp=P.stats.maxHp;P.ce=P.stats.maxCe;extra="\n（HPと呪力が全回復した）";updateHUD();}
+   showDialogue(npc.name+"（"+npc.role+"）",line+extra,[{t:"ありがとう",fn:function(){mode="play";}}]);
+ }
+}
+function nearestNPC(maxD){
+ var best=null,bd=maxD;
+ npcs3d.forEach(function(n){var d=dist2d(player.position,n.group.position);
+   if(d<bd){bd=d;best=n;}});
+ return best;
+}
+function doSpare(){
+ if(mode!=="play")return;
+ var near=nearestEnemy(6);
+ if(!near||near.e.boss){toast("見逃せる相手がいない");return;}
+ if(near.e.hp>near.e.maxHp*0.3){toast("まだ弱っていない。HPを削ってから見逃そう");return;}
+ var e=near.e;
+ burst(e.group.position.x,1.6,e.group.position.z,0x4ade80,22,7);
+ removeEnemy(e);
+ G.mercy++;G.spared++;
+ var stones=Math.random()<0.6?2:0;G.stones+=stones;
+ toast("呪霊を見逃した。慈悲+1"+(stones?" お礼に呪石+"+stones:""));
+ var step=currentStep();
+ if(step&&step.type==="kill"){G.kills++;if(G.kills>=step.n)advanceStep();}
+ updateHUD();saveGame();
+}
+function doInteract(){
+ if(mode!=="play")return;
+ var n=nearestNPC(4.2);
+ if(n)talkTo(n.data);
+}
+/* ============ HUD ============ */
+var toastTimer=null;
+function toast(msg){
+ var t=$("toast");t.textContent=msg;t.style.display="block";
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){t.style.display="none";},2600);
+}
+var bigTimer=null;
+function bigText(msg,ms,sub){
+ $("bigTextInner").textContent=msg;
+ $("bigSub").textContent=sub||"";
+ var bt=$("bigText");bt.style.display="flex";
+ bt.classList.remove("pop");void bt.offsetWidth;bt.classList.add("pop");
+ clearTimeout(bigTimer);
+ bigTimer=setTimeout(function(){bt.style.display="none";},ms||1000);
+}
+function flashScreen(color,opacity,dur){
+ var f=$("flash");
+ f.style.background=color||"#ffffff";
+ f.style.transition="none";
+ f.style.opacity=FX_REDUCED?Math.min(0.3,opacity===undefined?0.85:opacity):(opacity===undefined?0.85:opacity);
+ requestAnimationFrame(function(){
+   f.style.transition="opacity "+(dur||0.45)+"s";f.style.opacity="0";});
+}
+function updateHUD(){
+ if(!G||!P.stats)return;
+ $("hudName").textContent=G.sel.name+" Lv"+G.level;
+ $("hudGrade").textContent=gradeFor(G.chapter,G.level);
+ $("hpFill").style.width=clamp(P.hp/P.stats.maxHp*100,0,100)+"%";
+ $("hpText").textContent="HP "+Math.ceil(P.hp)+" / "+P.stats.maxHp;
+ var tenyoHud=isTenyo(G.sel);
+ $("ceFill").style.width=(P.stats.maxCe>0?clamp(P.ce/P.stats.maxCe*100,0,100):0)+"%";
+ $("ceText").textContent=tenyoHud?"呪力 0（天与呪縛）":"呪力 "+Math.floor(P.ce)+" / "+P.stats.maxCe;
+ $("domFill").style.width=P.domain+"%";
+ $("domText").textContent=tenyoHud
+   ?(P.domain>=100?"全解放 可能！（R）":"集中 "+Math.floor(P.domain)+"％")
+   :(P.domain>=100?"領域展開 可能！（R）":"領域 "+Math.floor(P.domain)+"％");
+ $("money").textContent="💴 "+G.money.toLocaleString()+"円　💎 呪石 "+G.stones+"　🧪 回復薬 "+G.potions;
+ var s=currentStep();
+ if(G.cleared)$("questText").textContent="自由任務：街の呪霊を祓おう";
+ else if(s){
+   var prog=s.type==="kill"?"（"+G.kills+" / "+s.n+"）":"";
+   $("questText").textContent=CHAPTERS[G.chapter].title+"\n"+s.text+prog;
+ }
+}
+function drawMinimap(){
+ var c=$("minimap"),g=c.getContext("2d");
+ g.fillStyle="#0b1020";g.fillRect(0,0,c.width,c.height);
+ if(G&&has(G.sel.debuffs,"direction")){
+   g.fillStyle="#7dd3fc";g.font="bold 15px sans-serif";g.textAlign="center";
+   g.fillText("方向音痴のため",c.width/2,78);g.fillText("ミニマップ使用不可",c.width/2,100);
+   return;
+ }
+ function mx(x){return (x+WORLD)/(WORLD*2)*c.width;}
+ function mz(z){return (z+WORLD)/(WORLD*2)*c.height;}
+ g.fillStyle="#24304d";
+ buildings.forEach(function(b){g.fillRect(mx(b.x-b.w/2),mz(b.z-b.d/2),Math.max(2,b.w/(WORLD*2)*c.width),Math.max(2,b.d/(WORLD*2)*c.height));});
+ g.fillStyle="#ffd34d";
+ npcs3d.forEach(function(n){g.beginPath();g.arc(mx(n.group.position.x),mz(n.group.position.z),2.4,0,7);g.fill();});
+ g.fillStyle="#ff4455";
+ enemies.forEach(function(e){g.beginPath();g.arc(mx(e.group.position.x),mz(e.group.position.z),e.boss?5:3,0,7);g.fill();});
+ var t=stepTarget();
+ if(t){g.strokeStyle="#4ade80";g.lineWidth=2;
+   g.beginPath();g.arc(mx(t.x),mz(t.z),7+Math.sin(Date.now()/220)*2.5,0,7);g.stroke();}
+ if(player){g.fillStyle="#fff";g.beginPath();
+   g.arc(mx(player.position.x),mz(player.position.z),4,0,7);g.fill();
+   g.strokeStyle="#38bdf8";g.beginPath();
+   g.moveTo(mx(player.position.x),mz(player.position.z));
+   g.lineTo(mx(player.position.x+Math.sin(P.face)*16),mz(player.position.z+Math.cos(P.face)*16));g.stroke();}
+}
+/* ============ メニュー / ガチャ / 購買 ============ */
+var menuTab="status",gachaMsg="";
+function pullCap(){return 20+(G?G.chapter:0)*20+(G&&G.cleared?60:0);}
+function openMenu(){
+ if(mode!=="play")return;
+ mode="menu";$("menu").style.display="flex";renderMenu();
+}
+function closeMenu(){$("menu").style.display="none";if(mode==="menu")mode="play";}
+function renderMenu(){
+ document.querySelectorAll(".tabs .btn[data-tab]").forEach(function(b){
+   b.classList.toggle("sel",b.dataset.tab===menuTab);});
+ var body=$("menuBody"),s=P.stats;
+ if(menuTab==="status"){
+   var tech=currentTech();var tenyoMenu=isTenyo(G.sel);
+   body.innerHTML=
+    row("名前 / 等級",G.sel.name+" / "+gradeFor(G.chapter,G.level))+
+    row("レベル",G.level+"（EXP "+G.exp+" / "+(G.level*120)+"）")+
+    row("術式",tenyoMenu?"なし（天与呪縛）体術・呪具："+tech.moves.map(function(m){return m.name;}).join(" / "):tech.name+"（"+tech.moves.map(function(m){return m.name;}).join(" / ")+"）")+
+    row("HP / 呪力",Math.ceil(P.hp)+" / "+s.maxHp+"　・　"+Math.floor(P.ce)+" / "+s.maxCe)+
+    row("攻撃 / 防御",s.atk.toFixed(1)+" / "+s.def.toFixed(1))+
+    row(tenyoMenu?"急所直撃率":"黒閃率",Math.round(s.crit*100)+"％")+
+    row("バフ",G.sel.buffs.map(function(id){return BUFFS.filter(function(b){return b.id===id;})[0].name;}).join("、")||"なし")+
+    row("デバフ",G.sel.debuffs.map(function(id){return DEBUFFS.filter(function(b){return b.id===id;})[0].name;}).join("、")||"なし")+
+    row("祓った呪霊",G.totalKills+"体（特級 "+G.bossKills+"体）")+
+    row(tenyoMenu?"急所直撃回数":"黒閃回数",G.kokusen+"回")+
+    row("慈悲 / 容赦なさ",G.mercy+" / "+G.ruthless+"（見逃し "+G.spared+"回）")+
+    row("仲間との絆","合計 "+totalAffinity()+(bestFriend()?"（最も深い："+bestFriend().name+"）":""))+
+    (G.ending?row("エンディング",G.ending.title):"")+
+    '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">'+
+    '<button class="btn" id="mSave">セーブ</button>'+
+    '<button class="btn" id="mSound">効果音 '+(soundOn?"ON":"OFF")+'</button>'+
+    '<button class="btn" id="mReset">最初からやり直す</button></div>';
+   $("mSave").onclick=function(){saveGame();toast("セーブした");};
+   $("mSound").onclick=function(){soundOn=!soundOn;renderMenu();};
+   $("mReset").onclick=function(){
+     if(confirm("セーブを消して最初からやり直しますか？")){
+       localStorage.removeItem(SAVE_KEY);location.reload();}};
+ }else if(menuTab==="gacha"){
+   var cap=pullCap();
+   body.innerHTML="<p>呪石 <b>"+G.stones+"</b>　1回 5呪石 / 10連 45呪石<br>"+
+    "UR 3％・SSR 12％・SR 25％・R 60％　天井30回でSSR以上保証（現在 "+G.pity+" / 30）<br>"+
+    "日替わりピックアップ：<b>"+pickup().name+"</b>（同レア内で50％）<br>"+
+    "引ける総数："+G.pulls+" / "+cap+"回（任務を進めると増える）</p>"+
+    '<div style="display:flex;gap:8px"><button class="btn primary" id="g1">1回引く</button>'+
+    '<button class="btn primary" id="g10">10連</button></div>'+
+    '<div class="gachaResult">'+gachaMsg+"</div>"+
+    "<p>所持："+(Object.keys(G.owned).map(function(k){return k+"×"+G.owned[k];}).join("、")||"なし")+"</p>";
+   $("g1").onclick=function(){doGacha(1);};
+   $("g10").onclick=function(){doGacha(10);};
+ }else if(menuTab==="shop"){
+   body.innerHTML="<p>所持金 <b>"+G.money.toLocaleString()+"円</b>　呪石 <b>"+G.stones+"</b></p>"+
+    shopRow("回復薬（HP35％回復）","800円","buyPotion")+
+    shopRow("呪石×10","5,000円","buyStones")+
+    shopRow("攻撃修行（攻撃+2％・上限60％）","3,000円","trainAtk")+
+    shopRow("防御修行（防御+2％・上限60％）","3,000円","trainDef")+
+    (isTenyo(G.sel)?shopRow("体術修行（攻撃+2％・上限60％）※天与呪縛","3,000円","trainCe")
+      :shopRow("呪力修行（最大呪力+2％・上限60％）","3,000円","trainCe"))+
+    '<p id="shopMsg"></p>';
+   $("buyPotion").onclick=function(){buy(800,function(){G.potions++;});};
+   $("buyStones").onclick=function(){buy(5000,function(){G.stones+=10;});};
+   $("trainAtk").onclick=function(){buy(3000,function(){G.gachaBonus.atk+=0.02;refreshStats();});};
+   $("trainDef").onclick=function(){buy(3000,function(){G.gachaBonus.def+=0.02;refreshStats();});};
+   $("trainCe").onclick=function(){buy(3000,function(){
+     if(isTenyo(G.sel))G.gachaBonus.atk+=0.02;else G.gachaBonus.ce+=0.02;
+     refreshStats();});};
+ }else if(menuTab==="quest"){
+   var html="";
+   CHAPTERS.forEach(function(ch,i){
+     var mark=G.cleared||i<G.chapter?"✅":(i===G.chapter?"▶":"🔒");
+     html+="<div class='row'><span>"+mark+" "+ch.title+"</span><span>"+
+       (i===G.chapter&&!G.cleared?ch.steps[G.step].text:"")+"</span></div>";
+   });
+   body.innerHTML=html+"<p>緑のマーカーが目的地。ミニマップと距離表示を頼りに進もう。</p>";
+ }else{
+   body.innerHTML="<p><b>PC</b>：WASD/矢印＝移動（カメラ基準）、マウスドラッグ＝カメラ、J＝攻撃、K＝術式、Shift/L＝回避、Q＝反転/回復薬、R＝領域展開、E＝話す、Esc＝メニュー</p>"+
+    "<p><b>スマホ</b>：左スティック＝移動、画面ドラッグ＝カメラ、右ボタン＝攻撃/術式/回避/領域/反転/話す</p>"+
+    "<p>天与呪縛は術式・反転術式・領域展開が使えず呪力0。代わりに体術・呪具と集中ゲージの「全解放」で戦う。</p><p>黒閃は狙って出せるものではなく、稀に起きる攻撃・術式のクリティカル（基本3%）。領域ゲージは戦闘で溜まる。敵の大技は「！」の予告が出たら回避しよう。</p><p><b>技</b>：術式ごとに3技。1〜3キーまたは画面下の技ボタンで切替、K/術式ボタンで発動。特級ボスも固有技を使ってくる。</p><p><b>分岐</b>：会話の選択、誰を助けるか、弱った呪霊や特級を見逃すか（Tキー/見逃すボタン）で、仲間・報酬・エンディング（全6種）が変わる。</p>";
+ }
+ function row(a,b){return "<div class='row'><span>"+a+"</span><b>"+b+"</b></div>";}
+ function shopRow(a,b,id){return "<div class='row'><span>"+a+"</span><button class='btn' id='"+id+"'>"+b+"</button></div>";}
+}
+function buy(price,fn){
+ if(G.money<price){$("shopMsg").textContent="お金が足りない";return;}
+ G.money-=price;fn();sfx("gacha");updateHUD();saveGame();renderMenu();
+}
+function refreshStats(){
+ var hpRatio=P.hp/P.stats.maxHp,ceRatio=P.stats.maxCe>0?P.ce/P.stats.maxCe:0;
+ P.stats=deriveStats(G.sel,G.level,G.gachaBonus);
+ P.hp=P.stats.maxHp*hpRatio;P.ce=P.stats.maxCe*ceRatio;
+}
+function pickup(){
+ var day=Math.floor(Date.now()/86400000);
+ var pool=GACHA_POOL.filter(function(i){return i.rarity==="SSR"||i.rarity==="UR";});
+ return pool[day%pool.length];
+}
+function doGacha(n){
+ var cost=n===10?45:5;
+ if(G.stones<cost){gachaMsg="呪石が足りない";renderMenu();return;}
+ if(G.pulls+n>pullCap()){gachaMsg="今はこれ以上引けない。任務を進めよう";renderMenu();return;}
+ G.stones-=cost;
+ var results=[];
+ for(var i=0;i<n;i++){
+   G.pulls++;G.pity++;
+   var rarity;
+   if(G.pity>=30){rarity=Math.random()<0.2?"UR":"SSR";}
+   else{var r=Math.random();
+     rarity=r<0.03?"UR":r<0.15?"SSR":r<0.40?"SR":"R";}
+   if(rarity==="SSR"||rarity==="UR")G.pity=0;
+   var pool=GACHA_POOL.filter(function(x){return x.rarity===rarity;});
+   var pick=pickup(),item;
+   if(pick.rarity===rarity&&Math.random()<0.5)item=pick;
+   else item=pool[Math.floor(Math.random()*pool.length)];
+   results.push(item);
+   G.owned[item.name]=(G.owned[item.name]||0)+1;
+   if(item.stat==="potion")G.potions+=item.v;
+   else if(item.stat==="stone")G.stones+=item.v;
+   else G.gachaBonus[item.stat]=(G.gachaBonus[item.stat]||0)+item.v;
+ }
+ refreshStats();
+ var best=results.slice().sort(function(a,b){
+   return ["R","SR","SSR","UR"].indexOf(b.rarity)-["R","SR","SSR","UR"].indexOf(a.rarity);})[0];
+ if(best.rarity==="UR"||best.rarity==="SSR"){flashScreen();bigText(best.rarity+"！",1200);
+   if(navigator.vibrate)navigator.vibrate(80);}
+ sfx("gacha");
+ gachaMsg=results.map(function(x){
+   var col={R:"#cbd5e1",SR:"#7dd3fc",SSR:"#facc15",UR:"#f472b6"}[x.rarity];
+   return "<span style='color:"+col+"'>"+x.rarity+" "+x.name+"</span>";
+ }).join("<br>");
+ updateHUD();saveGame();renderMenu();
+}
+/* ============ キャラメイクUI ============ */
+function swatchRow(elId,colors,key){
+ var el=$(elId);el.innerHTML="";
+ colors.forEach(function(c,i){
+   var b=document.createElement("button");
+   b.style.background="#"+c.toString(16).padStart(6,"0");
+   if(sel[key]===i)b.className="sel";
+   b.onclick=function(){sel[key]=i;swatchRow(elId,colors,key);rebuildPlayerAvatar();};
+   el.appendChild(b);
+ });
+}
+function cardHTML(item,costLabel,cls,selected,disabled,note){
+ return "<button class='card "+cls+(selected?" sel":"")+"' data-id='"+item.id+"'"+
+  (disabled?" disabled":"")+">"+
+  "<span class='cost'>"+costLabel+"</span><b>"+item.name+"</b>"+
+  "<span class='desc'>"+item.desc+(note?"<br><b>"+note+"</b>":"")+"</span></button>";
+}
+function renderCreation(){
+ swatchRow("cHairColor",HAIR_COLORS,"hairColor");
+ swatchRow("cOutfit",OUTFIT_COLORS,"outfit");
+ swatchRow("cSkin",SKIN_COLORS,"skin");
+ swatchRow("cEyeColor",EYE_COLORS,"eye");
+ var tenyoSel=isTenyo(sel);
+ $("cTechniques").innerHTML=TECHNIQUES.map(function(t){
+   var dis=tenyoSel&&t.id!=="none";
+   return cardHTML(t,t.cost+"pt","",sel.technique===t.id,dis,
+     dis?"天与呪縛：術式は使えない":(tenyoSel&&t.id==="none"?"天与呪縛は体術・呪具で戦う":""));}).join("");
+ $("cBuffs").innerHTML=BUFFS.map(function(b){
+   var dis=tenyoSel&&TENYO_CONFLICT_BUFFS.indexOf(b.id)>=0;
+   return cardHTML(b,b.cost+"pt","",has(sel.buffs,b.id),dis,
+     dis?"天与呪縛と両立しない":"");}).join("");
+ $("cDebuffs").innerHTML=DEBUFFS.map(function(d){
+   var dis=tenyoSel&&TENYO_CONFLICT_DEBUFFS.indexOf(d.id)>=0;
+   return cardHTML(d,"+"+d.refund+"pt","debuff",has(sel.debuffs,d.id),dis,
+     dis?"天与呪縛と両立しない":"");}).join("");
+ $("cTechniques").querySelectorAll(".card").forEach(function(el){
+   el.onclick=function(){
+     if(isTenyo(sel)&&el.dataset.id!=="none"){
+       creationWarn="天与呪縛では術式を選べない（呪力を捨てた代償）";renderCreation();return;}
+     creationWarn="";sel.technique=el.dataset.id;renderCreation();};});
+ $("cBuffs").querySelectorAll(".card").forEach(function(el){
+   el.onclick=function(){
+     var id=el.dataset.id;
+     if(id==="tenyo"&&!has(sel.buffs,"tenyo")){
+       sel.buffs.push("tenyo");sanitizeSel(sel);
+       creationWarn="天与呪縛：術式・反転術式・領域展開は使えず呪力0。体術・呪具で戦う";
+       renderCreation();return;}
+     if(isTenyo(sel)&&TENYO_CONFLICT_BUFFS.indexOf(id)>=0){
+       creationWarn="天与呪縛と両立しないバフは選べない";renderCreation();return;}
+     creationWarn="";toggle(sel.buffs,id);renderCreation();};});
+ $("cDebuffs").querySelectorAll(".card").forEach(function(el){
+   el.onclick=function(){
+     if(isTenyo(sel)&&TENYO_CONFLICT_DEBUFFS.indexOf(el.dataset.id)>=0){
+       creationWarn="天与呪縛と両立しないデバフは選べない";renderCreation();return;}
+     if(!has(sel.debuffs,el.dataset.id)&&sel.debuffs.length>=MAX_DEBUFFS){
+       creationWarn="デバフは最大"+MAX_DEBUFFS+"つまで";renderCreation();return;}
+     creationWarn="";toggle(sel.debuffs,el.dataset.id);renderCreation();};});
+ var p=calcPoints(sel);
+ var pt=$("pointsText");
+ pt.textContent="ポイント "+p.used+" / "+POINT_BUDGET+" 使用（残り "+p.left+"）※見た目は無料"+
+   (creationWarn?"　※"+creationWarn:(p.conflicts.length?"　※"+p.conflicts[0]
+     :(p.ok?"":"　※ポイント不足！デバフを選ぶか構成を見直そう")));
+ pt.className=p.ok?"":"over";
+ $("startBtn").disabled=!p.ok;
+ var saved=loadGame();
+ $("continueBtn").disabled=!saved;
+ $("continueBtn").textContent=saved?"続きから（Lv"+saved.level+"）":"続きから（なし）";
+}
+function toggle(list,id){
+ var i=list.indexOf(id);
+ if(i>=0)list.splice(i,1);else list.push(id);
+}
+function startGame(fromSave){
+ if(fromSave){
+   G=loadGame();if(!G)return;
+   sel=JSON.parse(JSON.stringify(G.sel));
+ }else{
+   sel.name=($("cName").value||"術師").trim()||"術師";
+   sel.hairStyle=parseInt($("cHairStyle").value,10);
+   sel.accessory=parseInt($("cAccessory").value,10);
+   var bv=parseInt($("cBody").value,10);sel.body=isNaN(bv)?1:bv;
+   if(!calcPoints(sel).ok)return;
+   G=newGameState();
+ }
+ sanitizeSel(G.sel);sel=JSON.parse(JSON.stringify(G.sel));
+ rebuildPlayerAvatar();
+ document.querySelectorAll("#touchBtns button").forEach(function(b){
+   if(b.dataset.act==="tech")b.textContent=isTenyo(G.sel)?"体術":"術式";
+   if(b.dataset.act==="domain")b.textContent=isTenyo(G.sel)?"全解放":"領域";
+   if(b.dataset.act==="heal")b.textContent=isTenyo(G.sel)?"回復薬":"反転";});
+ player.position.set(0,0,8);P.face=Math.PI;camYaw=0;
+ P.stats=deriveStats(G.sel,G.level,G.gachaBonus);
+ P.hp=P.stats.maxHp;P.ce=P.stats.maxCe;P.domain=0;
+ P.cdTech=0;P.cdDodge=0;P.invuln=0;
+ enemies.slice().forEach(removeEnemy);
+ allies.forEach(function(a){scene.remove(a.group);});allies=[];
+ $("creation").style.display="none";
+ $("hud").style.display="block";
+ mode="play";
+ maybeSpawnBoss();
+ updateHUD();saveGame();
+ bigText(CHAPTERS[Math.min(G.chapter,CHAPTERS.length-1)].title,1800);
+ toast("目的地は緑マーカー。選択と見逃しで物語が分岐する");
+ sfx("level");
+}
+/* ============ 入力 ============ */
+function moveVector(){
+ var x=0,z=0;
+ if(keys["w"]||keys["arrowup"])z-=1;
+ if(keys["s"]||keys["arrowdown"])z+=1;
+ if(keys["a"]||keys["arrowleft"])x-=1;
+ if(keys["d"]||keys["arrowright"])x+=1;
+ x+=joyVec.x;z+=joyVec.y;
+ var len=Math.sqrt(x*x+z*z);
+ if(len>1){x/=len;z/=len;}
+ /* カメラ基準に変換 */
+ var sin=Math.sin(camYaw),cos=Math.cos(camYaw);
+ return {x:x*cos-z*sin,z:-x*sin-z*cos,raw:len};
+}
+function setupInput(){
+ addEventListener("keydown",function(e){
+   var k=e.key.toLowerCase();keys[k]=true;
+   if(mode==="play"){
+     if(k==="j")doAttack();
+     else if(k==="k")doTechnique();
+     else if(k==="shift"||k==="l")doDodge();
+     else if(k==="q"||k==="f")doHeal();
+     else if(k==="r")doDomain();
+     else if(k==="e")doInteract();
+     else if(k==="t")doSpare();
+     else if(k==="1"||k==="2"||k==="3"){P.moveIdx=parseInt(k,10)-1;moveBoxKey="";renderMoveBox();}
+     else if(k==="escape")openMenu();
+   }else if(mode==="menu"&&k==="escape")closeMenu();
+   if(["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k)>=0)e.preventDefault();
+ });
+ addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false;});
+ /* カメラドラッグ */
+ var dragging=false,lastX=0,lastY=0;
+ var el=renderer.domElement;
+ el.addEventListener("pointerdown",function(e){dragging=true;lastX=e.clientX;lastY=e.clientY;});
+ addEventListener("pointerup",function(){dragging=false;});
+ addEventListener("pointermove",function(e){
+   if(!dragging||mode==="creation")return;
+   camYaw-=(e.clientX-lastX)*0.005;
+   camPitch=clamp(camPitch+(e.clientY-lastY)*0.004,0.08,1.15);
+   lastX=e.clientX;lastY=e.clientY;
+ });
+ /* タッチ判定 */
+ if("ontouchstart" in window)document.body.classList.add("touch");
+ /* スティック */
+ var stick=$("stick"),knob=$("stickKnob"),stickId=null;
+ function stickMove(e){
+   var r=stick.getBoundingClientRect();
+   var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+   var len=Math.sqrt(dx*dx+dy*dy),max=r.width/2-8;
+   if(len>max){dx*=max/len;dy*=max/len;}
+   knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";
+   joyVec.x=dx/max;joyVec.y=dy/max;
+ }
+ stick.addEventListener("pointerdown",function(e){stickId=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e);e.preventDefault();});
+ stick.addEventListener("pointermove",function(e){if(e.pointerId===stickId)stickMove(e);});
+ function stickEnd(e){if(e.pointerId===stickId){stickId=null;joyVec.x=0;joyVec.y=0;
+   knob.style.transform="translate(-50%,-50%)";}}
+ stick.addEventListener("pointerup",stickEnd);
+ stick.addEventListener("pointercancel",stickEnd);
+ document.querySelectorAll("#touchBtns button").forEach(function(b){
+   b.addEventListener("pointerdown",function(e){
+     e.preventDefault();
+     var a=b.dataset.act;
+     if(a==="attack")doAttack();else if(a==="tech")doTechnique();
+     else if(a==="dodge")doDodge();else if(a==="domain")doDomain();
+     else if(a==="heal")doHeal();else if(a==="interact")doInteract();
+     else if(a==="spare")doSpare();
+   });
+ });
+ $("menuBtn").onclick=openMenu;
+ $("menuClose").onclick=closeMenu;
+ document.querySelectorAll(".tabs .btn[data-tab]").forEach(function(b){
+   b.onclick=function(){menuTab=b.dataset.tab;gachaMsg="";renderMenu();};});
+ $("startBtn").onclick=function(){startGame(false);};
+ $("continueBtn").onclick=function(){startGame(true);};
+ $("cHairStyle").onchange=function(){sel.hairStyle=parseInt(this.value,10);rebuildPlayerAvatar();};
+ $("cAccessory").onchange=function(){sel.accessory=parseInt(this.value,10);rebuildPlayerAvatar();};
+ $("cBody").onchange=function(){var v=parseInt(this.value,10);sel.body=isNaN(v)?1:v;rebuildPlayerAvatar();};
+}
+/* ============ 更新ループ ============ */
+function collide(pos,radius){
+ pos.x=clamp(pos.x,-WORLD,WORLD);
+ pos.z=clamp(pos.z,-WORLD,WORLD);
+ for(var i=0;i<buildings.length;i++){
+   var b=buildings[i];
+   var dx=pos.x-b.x,dz=pos.z-b.z;
+   var px=b.w/2+radius-Math.abs(dx),pz=b.d/2+radius-Math.abs(dz);
+   if(px>0&&pz>0){
+     if(px<pz)pos.x=b.x+(dx>=0?1:-1)*(b.w/2+radius);
+     else pos.z=b.z+(dz>=0?1:-1)*(b.d/2+radius);
+   }
+ }
+}
+function animateAvatar(parts,moving,t,speedMul){
+ var sw=moving?Math.sin(t*11*(speedMul||1))*0.75:0;
+ parts.legL.rotation.x=sw;parts.legR.rotation.x=-sw;
+ parts.armL.rotation.x=-sw*0.8;parts.armR.rotation.x=sw*0.8;
+}
+var elapsed=0;
+function update(dt){
+ elapsed+=dt;
+ /* 昼夜 */
+ dayT=(dayT+dt/240)%1;
+ var sunA=dayT*Math.PI*2;
+ var daylight=clamp(Math.sin(sunA)*1.4+0.35,0.12,1);
+ sun.position.set(Math.cos(sunA)*140,Math.max(18,Math.sin(sunA)*150),60);
+ if(player){sun.target.position.copy(player.position);
+   sun.position.x+=player.position.x;sun.position.z+=player.position.z;}
+ sun.intensity=0.25+daylight*0.85;
+ hemi.intensity=0.32+daylight*0.5;
+ var sky=new THREE.Color().setHSL(0.58,0.55,0.08+daylight*0.5);
+ if(daylight<0.45&&daylight>0.2)sky.setHSL(0.05,0.7,0.32); /* 夕焼け */
+ scene.background=sky;scene.fog.color=sky;
+ /* NPC待機アニメ */
+ npcs3d.forEach(function(n){
+   n.group.position.y=Math.sin(elapsed*2+n.phase)*0.04;
+   animateAvatar(n.parts,false,elapsed);
+ });
+ /* パーティクル・浮遊文字 */
+ for(var i=particles.length-1;i>=0;i--){
+   var p=particles[i];p.life-=dt;
+   p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;
+   p.vy-=(p.grav===undefined?12:p.grav)*dt;
+   if(p.drag){var dr=Math.max(0,1-p.drag*dt);p.vx*=dr;p.vz*=dr;}
+   if(p.grow)p.m.scale.multiplyScalar(1+p.grow*dt);
+   if(p.spin){p.m.rotation.y+=p.spin*dt;p.m.rotation.z+=p.spin*0.6*dt;}
+   if(p.shrink&&p.maxLife){var sf=Math.max(0.05,p.life/p.maxLife);
+     p.m.scale.multiplyScalar(0.86+0.14*sf);}
+   if(p.m.material&&p.m.material.transparent)
+     p.m.material.opacity=(p.baseOpacity===undefined?1:p.baseOpacity)*
+       clamp(p.life/(p.maxLife||0.6),0,1);
+   if(p.life<=0){
+     scene.remove(p.m);
+     if(p.m.material&&p.m.material.dispose)p.m.material.dispose();
+     if(!p.sharedGeo&&p.m.geometry&&p.m.geometry.dispose)p.m.geometry.dispose();
+     particles.splice(i,1);}
+ }
+ for(var f=floaters.length-1;f>=0;f--){
+   var fl=floaters[f];fl.life-=dt;
+   fl.sp.position.y+=dt*2.6;fl.sp.position.x+=(fl.vx||0)*dt;
+   var age=1-fl.life/(fl.maxLife||0.95);
+   var pop=age<0.18?(0.3+age/0.18*0.95):(1.25-Math.max(0,age-0.18)*0.35);
+   var fs=3.6*(fl.scale||1)*pop;
+   fl.sp.scale.set(fs,fs*0.28,1);
+   fl.sp.material.opacity=clamp(fl.life/0.35,0,1);
+   if(fl.life<=0){
+     scene.remove(fl.sp);
+     if(fl.sp.material.map&&fl.sp.material.map.dispose)fl.sp.material.map.dispose();
+     if(fl.sp.material.dispose)fl.sp.material.dispose();
+     floaters.splice(f,1);}
+ }
+ if(mode==="creation"){
+   var a=elapsed*0.35;
+   camera.position.set(Math.sin(a)*7.5,3.4,8+Math.cos(a)*7.5);
+   camera.lookAt(0,1.7,8);
+   if(player){player.rotation.y=Math.sin(elapsed*0.5)*0.6;
+     animateAvatar(playerParts,false,elapsed);}
+   return;
+ }
+ if(!G||!player)return;
+ if(mode==="play"){
+   G.playSec+=dt;
+   P.cdTech=Math.max(0,P.cdTech-dt);
+   P.cdDodge=Math.max(0,P.cdDodge-dt);
+   P.invuln=Math.max(0,P.invuln-dt);
+   P.atkAnim=Math.max(0,P.atkAnim-dt);
+   P.ce=clamp(P.ce+dt*7,0,P.stats.maxCe);
+   P.buffTimer=Math.max(0,P.buffTimer-dt);
+   if(comboTimer>0){comboTimer-=dt;
+     if(comboTimer<=0){comboCount=0;$("comboBox").style.display="none";}}
+   if(kokusenTimer>0){kokusenTimer-=dt;if(kokusenTimer<=0)kokusenChain=0;}
+   for(var pi=pendingFx.length-1;pi>=0;pi--){pendingFx[pi].timer-=dt;
+     if(pendingFx[pi].timer<=0){var fn=pendingFx[pi].fn;pendingFx.splice(pi,1);fn();}}
+   ["burn","poison","freeze"].forEach(function(k){
+     P.status[k]=Math.max(0,(P.status[k]||0)-dt);});
+   P.statusTick-=dt;
+   if(P.statusTick<=0){P.statusTick=1;
+     var dot=(P.status.burn>0?P.stats.maxHp*0.02:0)+(P.status.poison>0?P.stats.maxHp*0.015:0);
+     if(dot>0){P.hp=Math.max(1,P.hp-dot);
+       floatText(player.position,"-"+Math.round(dot),"#fca5a5");updateHUD();}}
+   /* 移動 */
+   var mv=moveVector();
+   var moving=Math.abs(mv.x)>0.05||Math.abs(mv.z)>0.05;
+   if(moving){
+     var spd=P.stats.speed*(P.status.freeze>0?0.5:1)*(P.buffTimer>0?1.25:1);
+     player.position.x+=mv.x*spd*dt;
+     player.position.z+=mv.z*spd*dt;
+     var targetFace=Math.atan2(mv.x,mv.z);
+     var diff=((targetFace-P.face+Math.PI*3)%(Math.PI*2))-Math.PI;
+     P.face+=diff*Math.min(1,dt*14);
+   }
+   /* ダッシュ慣性 */
+   player.position.x+=P.vx*dt;player.position.z+=P.vz*dt;
+   P.vx*=Math.pow(0.0001,dt);P.vz*=Math.pow(0.0001,dt);
+   collide(player.position,0.7);
+   player.rotation.y=P.face;
+   animateAvatar(playerParts,moving,elapsed,P.stats.speed/9);
+   if(P.atkAnim>0)playerParts.armR.rotation.x=-2.2*(P.atkAnim/0.34);
+   player.visible=!(P.invuln>0&&Math.floor(elapsed*18)%2===0);
+   /* 宿儺の指デバフ */
+   if(has(G.sel.debuffs,"finger")){
+     fingerTimer-=dt;
+     if(fingerTimer<=0){fingerTimer=rand(16,26);
+       P.hp=Math.max(1,P.hp-P.stats.maxHp*0.06);
+       toast("宿儺の気配が体を蝕む…");burst(player.position.x,2,player.position.z,0x991b1b,16,6);
+       updateHUD();}
+   }
+   /* 敵スポーン */
+   spawnTimer-=dt;
+   var cap=has(G.sel.debuffs,"hunted")?11:8;
+   if(spawnTimer<=0&&enemies.length<cap){
+     spawnTimer=rand(2.2,4.5);
+     var sa=rand(0,Math.PI*2),sd=rand(34,58);
+     var sx=clamp(player.position.x+Math.sin(sa)*sd,-WORLD+6,WORLD-6);
+     var sz=clamp(player.position.z+Math.cos(sa)*sd,-WORLD+6,WORLD-6);
+     var e=spawnEnemy(sx,sz);collide(e.group.position,1);
+   }
+   updateEnemies(dt);
+   /* 絆の深い仲間・見逃した特級の援護 */
+   if(bossRef&&(totalAffinity()>=5||G.flags.jogo_spared||G.flags.mahito_spared)){
+     assistTimer-=dt;
+     if(assistTimer<=0){assistTimer=9;
+       var friend=bestFriend();
+       var tech=G.flags.jogo_spared?{name:"極ノ番・隕",color:0xf97316,dmg:2.8}:
+         (friend?NPC_TECH[friend.id]:null);
+       var helper=G.flags.jogo_spared?"漏瑚":(friend?friend.name:"仲間");
+       if(tech){
+         toast(helper+"「"+tech.name+"」！");
+         bigText(tech.name,850,helper);sfx("tech");letterbox(650);
+         burst(bossRef.group.position.x,2.4,bossRef.group.position.z,tech.color,44,12,{big:true});
+         slashFx(bossRef.group.position.x,bossRef.group.position.z,tech.color);
+         shockwave(bossRef.group.position.x,bossRef.group.position.z,tech.color,1.3);
+         pillarFx(bossRef.group.position.x,bossRef.group.position.z,tech.color,1.8,9,0.7);
+         if(tech.heal){P.hp=clamp(P.hp+P.stats.maxHp*0.25,0,P.stats.maxHp);
+           P.ce=clamp(P.ce+P.stats.maxCe*0.3,0,P.stats.maxCe);updateHUD();}
+         else damageEnemy(bossRef,P.stats.atk*tech.dmg,{noCrit:true});
+       }
+     }
+   }
+   updateAllies(dt);
+   updateProjectiles(dt);
+   /* 会話プロンプト・目的地距離 */
+   var n=nearestNPC(4.2);
+   var prompt=$("prompt");
+   var weak=nearestEnemy(6);
+   if(n){prompt.style.display="block";
+     prompt.textContent=(document.body.classList.contains("touch")?"「話す」":"Eキー")+"："+n.data.name+"と話す";}
+   else if(weak&&!weak.e.boss&&weak.e.hp<=weak.e.maxHp*0.3){prompt.style.display="block";
+     prompt.textContent=(document.body.classList.contains("touch")?"「見逃す」":"Tキー")+"：弱った呪霊を見逃せる";}
+   else prompt.style.display="none";
+   var t=stepTarget();
+   if(t){
+     var d=Math.round(dist2d(player.position,t));
+     var ang=Math.atan2(t.x-player.position.x,t.z-player.position.z)-P.face;
+     var arrows=["⬆","⬈","➡","⬊","⬇","⬋","⬅","⬉"];
+     var idx=((Math.round(ang/(Math.PI/4))%8)+8)%8;
+     $("questDist").textContent="目的地："+t.label+" "+arrows[idx]+" "+d+"m";
+   }
+   if(bossRef)$("bossFill").style.width=clamp(bossRef.hp/bossRef.maxHp*100,0,100)+"%";
+   autosaveTimer+=dt;
+   if(autosaveTimer>12){autosaveTimer=0;saveGame();}
+   if(Math.floor(elapsed*4)!==Math.floor((elapsed-dt)*4)){updateHUD();drawMinimap();renderMoveBox();}
+ }
+ /* カメラ追従（壁めり込み回避） */
+ camPunch=Math.max(0,camPunch-dt*3.2);
+ fovKick=Math.max(0,fovKick-dt*26);
+ if(camera.fov!==58+fovKick){camera.fov=58+fovKick;camera.updateProjectionMatrix();}
+ var camDist=13-camPunch*3.4;
+ var cx=player.position.x-Math.sin(camYaw)*Math.cos(camPitch)*camDist;
+ var cz=player.position.z-Math.cos(camYaw)*Math.cos(camPitch)*camDist;
+ var cy=2.2+Math.sin(camPitch)*camDist;
+ for(var bi=0;bi<buildings.length;bi++){
+   var b=buildings[bi];
+   if(Math.abs(cx-b.x)<b.w/2+1&&Math.abs(cz-b.z)<b.d/2+1&&cy<b.h+1)cy=b.h+2.5;
+ }
+ camera.position.lerp(new THREE.Vector3(cx,cy,cz),Math.min(1,dt*7));
+ if(shake>0){
+   var sh=shake*(FX_REDUCED?0.3:1);
+   camera.position.x+=rand(-1,1)*sh*0.55;
+   camera.position.y+=rand(-1,1)*sh*0.55;
+   camera.position.z+=rand(-1,1)*sh*0.35;
+   shake=Math.max(0,shake-dt*2.4);
+ }
+ camera.lookAt(player.position.x,2.1,player.position.z);
+}
+function castBossMove(e){
+ var moves=BOSS_MOVES[e.boss];if(!moves)return;
+ var move=moves[e.moveIdx%moves.length];e.moveIdx++;
+ var pos=e.group.position,px=player.position.x,pz=player.position.z;
+ bigText(move.name,1050,e.bossName);sfx("domain");shake=Math.max(shake,0.6);
+ letterbox(800);pillarFx(pos.x,pos.z,0xe11d48,2.4,11,0.8);
+ ringFx(pos.x,pos.z,0xe11d48,9,0.65);
+ floatText(e.group.position,move.name,"#ff8899",1.3);
+ if(move.kind==="bugs"){
+   for(var i=0;i<3;i++)(function(i){
+     pendingFx.push({timer:i*0.28,fn:function(){
+       var d=Math.atan2(player.position.x-pos.x,player.position.z-pos.z)+rand(-0.16,0.16);
+       fireProjectile(pos.x,pos.z,d,{color:0xf97316,size:0.45,speed:21,
+         dmg:e.atk*0.85,friendly:false,life:2.6,status:"burn"});}});
+   })(i);
+ }else if(move.kind==="meteor"){
+   var mx=px,mz=pz;burst(mx,8,mz,0xf97316,26,6);
+   toast("隕石が落ちてくる！回避！");
+   pendingFx.push({timer:0.95,fn:function(){
+     burst(mx,1.5,mz,0xf97316,58,15,{big:true});sparks(mx,1.8,mz,0xffd34d,34,18);
+     shockwave(mx,mz,0xf97316,1.9);pillarFx(mx,mz,0xf97316,3,12,0.8);
+     flashScreen("#f97316",0.65,0.55);shake=1;sfx("boom");hitStop(0.35,110);
+     if(dist2d(player.position,{x:mx,z:mz})<9)hurtPlayer(e.atk*2.1);}});
+ }else if(move.kind==="domain"){
+   var dome=new THREE.Mesh(new THREE.SphereGeometry(16,22,14,0,Math.PI*2,0,Math.PI/2),
+     new THREE.MeshBasicMaterial({color:e.boss==="jogo"?0x431407:0x111827,
+       transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false}));
+   dome.position.set(pos.x,0,pos.z);scene.add(dome);
+   addParticle(dome,0,0,0,3,{grav:0,spin:-0.6});
+   flashScreen(e.boss==="jogo"?"#431407":"#111827",0.6,0.7);
+   shockwave(pos.x,pos.z,0xe11d48,2.2);
+   burst(pos.x,3,pos.z,0xe11d48,48,13,{big:true});
+   if(dist2d(pos,player.position)<17){
+     hurtPlayer(e.atk*1.5);
+     P.status[e.boss==="jogo"?"burn":"freeze"]=3.5;
+     toast("領域の必中攻撃を受けた！");
+   }
+ }else if(move.kind==="transfigure"){
+   if(dist2d(pos,player.position)<8){
+     hurtPlayer(e.atk*1.6);P.status.freeze=3;
+     toast("無為転変！魂を弄られ動きが鈍った");
+     burst(px,2,pz,0x9ca3af,42,10,{big:true});
+     slashArc(px,2,pz,0x9ca3af,rand(0,6.28),1.6);
+     ringFx(px,pz,0x9ca3af,7,0.6);
+   }else toast("無為転変を回避した！");
+ }else if(move.kind==="minions"){
+   for(var i2=0;i2<2;i2++){
+     var mn=spawnEnemy(pos.x+rand(-6,6),pos.z+rand(-6,6));
+     mn.hp*=0.55;mn.maxHp=mn.hp;mn.state="chase";
+   }
+   toast("多重魂・撥体！分身が現れた");
+ }else if(move.kind==="slashes"){
+   for(var i3=0;i3<3;i3++)(function(i3){
+     pendingFx.push({timer:i3*0.22,fn:function(){
+       var d=Math.atan2(player.position.x-pos.x,player.position.z-pos.z)+rand(-0.12,0.12);
+       fireProjectile(pos.x,pos.z,d,{color:0xf8fafc,size:0.3,speed:40,
+         dmg:e.atk*0.95,friendly:false,life:1.4});
+       slashFx(pos.x,pos.z,0xf8fafc);}});
+   })(i3);
+ }else if(move.kind==="dismantle"){
+   slashFx(px,pz,0xe2e8f0);burst(px,2,pz,0xf8fafc,48,12,{big:true});
+   ringFx(px,pz,0xf8fafc,9,0.6);shake=Math.max(shake,0.7);
+   pendingFx.push({timer:0.45,fn:function(){
+     if(dist2d(player.position,{x:px,z:pz})<7)hurtPlayer(e.atk*2.0);}});
+   toast("捌！範囲から逃げろ！");
+ }
+}
+function updateEnemies(dt){
+ var sense=has(G.sel.debuffs,"hunted")?44:32;
+ enemies.slice().forEach(function(e){
+   var pos=e.group.position;
+   pos.y=0.25+Math.sin(elapsed*3+e.phase)*0.22;
+   e.group.rotation.y+=dt*0.6;
+   if(e.hitPop>0&&e.windup<=0){
+     e.hitPop=Math.max(0,e.hitPop-dt*7);
+     e.group.scale.setScalar(e.baseScale*(1+0.16*e.hitPop));
+   }
+   if(e.stun>0){e.stun-=dt;return;}
+   var d=dist2d(pos,player.position);
+   e.atkCd-=dt;e.shootCd-=dt;
+   if(e.boss&&d<46){e.moveCd-=dt;
+     if(e.moveCd<=0){e.moveCd=e.enraged?rand(3.6,5):rand(5,7.5);castBossMove(e);}}
+   if(d<sense||e.boss)e.state="chase";
+   if(e.state==="wander"){
+     if(dist2d(pos,{x:e.tx,z:e.tz})<3||Math.random()<dt*0.1){
+       e.tx=clamp(pos.x+rand(-26,26),-WORLD,WORLD);
+       e.tz=clamp(pos.z+rand(-26,26),-WORLD,WORLD);
+     }
+     moveToward(e,e.tx,e.tz,e.speed*0.4,dt);
+   }else{
+     /* 大技予告 */
+     if(e.windup>0){
+       e.windup-=dt;
+       e.group.scale.setScalar(e.baseScale*(1.08+Math.sin(elapsed*26)*0.06));
+       if(Math.random()<0.5)burst(pos.x,2.4,pos.z,0xe11d48,2,3);
+       if(e.windup<=0){
+         e.group.scale.setScalar(e.baseScale);
+         if(dist2d(pos,player.position)<(e.boss?7.5:4.6))
+           hurtPlayer(e.atk*(e.boss?1.9:1.5));
+         burst(pos.x,1.4,pos.z,0xe11d48,26,10,{big:true});
+         sparks(pos.x,1.4,pos.z,0xff8899,16,12);
+         ringFx(pos.x,pos.z,0xe11d48,e.boss?10:6,0.55);
+         shake=Math.max(shake,e.boss?0.7:0.45);sfx("boom");
+         e.atkCd=e.boss?1.6:2.1;
+       }
+       return;
+     }
+     if(e.ranged&&d>9&&d<30&&e.shootCd<=0){
+       e.shootCd=rand(2.2,3.4);
+       var dir=Math.atan2(player.position.x-pos.x,player.position.z-pos.z);
+       fireProjectile(pos.x,pos.z,dir,{color:e.flavor.color,size:0.42,speed:18,
+         dmg:e.atk*0.9,friendly:false,life:2.4,status:e.flavor.status});
+       floatText(pos,e.flavor.name,"#fca5a5");
+     }
+     if(d>(e.boss?5.6:3.1))moveToward(e,player.position.x,player.position.z,e.speed,dt);
+     else if(e.atkCd<=0){
+       e.windup=e.boss?0.85:0.62;
+       floatText(pos,"！","#ffcc00");sfx("hurt");
+     }
+   }
+   collide(pos,e.boss?2:1);
+ });
+}
+function moveToward(e,tx,tz,speed,dt){
+ var dx=tx-e.group.position.x,dz=tz-e.group.position.z;
+ var len=Math.sqrt(dx*dx+dz*dz);if(len<0.1)return;
+ e.group.position.x+=dx/len*speed*dt;
+ e.group.position.z+=dz/len*speed*dt;
+}
+function updateAllies(dt){
+ for(var i=allies.length-1;i>=0;i--){
+   var a=allies[i];a.life-=dt;a.atkCd-=dt;
+   var near=nearestEnemy(46);
+   var tx=near?near.e.group.position.x:player.position.x+2.4;
+   var tz=near?near.e.group.position.z:player.position.z+2.4;
+   var dx=tx-a.group.position.x,dz=tz-a.group.position.z;
+   var len=Math.sqrt(dx*dx+dz*dz);
+   if(len>1.6){a.group.position.x+=dx/len*11*dt;a.group.position.z+=dz/len*11*dt;
+     a.group.rotation.y=Math.atan2(dx,dz);}
+   if(a.flying)a.group.position.y=3.2+Math.sin(elapsed*6)*0.5;
+   if(near&&len<(a.flying?4.2:2.6)&&a.atkCd<=0){a.atkCd=0.85;
+     if(a.bind)near.e.stun=Math.max(near.e.stun,1.4);
+     damageEnemy(near.e,P.stats.atk*0.85*(a.atkMul||1));}
+   if(a.life<=0){burst(a.group.position.x,1.2,a.group.position.z,0x334155,16,6);
+     scene.remove(a.group);allies.splice(i,1);}
+ }
+}
+function updateProjectiles(dt){
+ for(var i=projectiles.length-1;i>=0;i--){
+   var p=projectiles[i];p.life-=dt;
+   p.m.position.x+=p.vx*dt;p.m.position.z+=p.vz*dt;
+   p.trailT-=dt;
+   if(p.trailT<=0){p.trailT=FX_TOUCH?0.045:0.028;
+     var tm=new THREE.Mesh(partGeo(),
+       new THREE.MeshBasicMaterial({color:p.color||0xffffff,transparent:true,opacity:0.75,
+         blending:THREE.AdditiveBlending,depthWrite:false}));
+     var ts=(p.size||0.42)*rand(1.6,2.6);tm.scale.set(ts,ts,ts);
+     tm.position.copy(p.m.position);scene.add(tm);
+     addParticle(tm,rand(-0.6,0.6),rand(-0.2,0.8),rand(-0.6,0.6),0.34,
+       {grav:0,drag:1,shrink:true,sharedGeo:true});}
+   var dead=p.life<=0;
+   if(p.friendly){
+     for(var j=0;j<enemies.length;j++){
+       var en=enemies[j];
+       if(dist2d(p.m.position,en.group.position)<1.9&&!p.hitSet[enemies.indexOf(en)+"_"+en.phase]){
+         p.hitSet[enemies.indexOf(en)+"_"+en.phase]=true;
+         burst(p.m.position.x,2,p.m.position.z,p.color||0xffffff,p.pierce?26:16,10,{big:p.pierce});
+         sparks(p.m.position.x,2,p.m.position.z,0xffffff,14,13);
+         if(p.pierce)ringFx(en.group.position.x,en.group.position.z,p.color||0xffffff,5,0.45);
+         damageEnemy(en,p.dmg);
+         if(!p.pierce){dead=true;break;}
+       }
+     }
+   }else if(dist2d(p.m.position,player.position)<1.2){
+     hurtPlayer(p.dmg);
+     if(p.status){P.status[p.status]=3.5;
+       toast({burn:"火傷した！",freeze:"凍結・感電で動きが鈍い！",poison:"毒を受けた！"}[p.status]);}
+     dead=true;
+   }
+   if(dead){
+     if(p.life<=0)burst(p.m.position.x,1.9,p.m.position.z,p.color||0xffffff,10,6);
+     scene.remove(p.m);
+     if(p.m.material&&p.m.material.dispose)p.m.material.dispose();
+     if(p.m.geometry&&p.m.geometry.dispose)p.m.geometry.dispose();
+     projectiles.splice(i,1);}
+ }
+}
+function loop(){
+ requestAnimationFrame(loop);
+ var dt=Math.min(clock.getDelta(),0.05)*slowmo;
+ try{update(dt);}catch(err){if(window.console)console.error(err);}
+ renderer.render(scene,camera);
+}
+/* ============ 起動 ============ */
+function boot(){
+ if(typeof THREE==="undefined"){
+   $("loadError").style.display="flex";
+   $("creation").style.display="none";
+   return;
+ }
+ initThree();
+ setupInput();
+ renderCreation();
+ loop();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+else boot();
+</script>
+</body>
+</html>
