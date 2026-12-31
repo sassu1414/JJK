@@ -28,6 +28,14 @@ border:1px solid #ffb3b3;box-shadow:0 0 10px rgba(255,40,60,.55);clip-path:polyg
 .bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;letter-spacing:.06em;text-shadow:1px 1px 0 #000,0 0 4px #000}
 .bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(0,0,0,.35) 14px 15px)}
 #techBar{display:flex;gap:5px;margin-top:6px}
+#skillBar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:5px;pointer-events:auto}
+.skillSlot{min-height:48px;padding:3px 2px;text-align:center;background:linear-gradient(180deg,#2a2140,#141126);border:2px solid #6a4a9e;color:#eef2ff;position:relative;overflow:hidden;cursor:pointer;font-family:inherit}
+.skillSlot:active{transform:translateY(2px)}
+.skillSlot:disabled{opacity:.38;cursor:default}
+.skillSlot .key{display:inline-block;min-width:18px;padding:0 3px;background:#ffd76a;color:#201400;font-weight:900;font-size:11px;line-height:16px;border:1px solid #000;margin-bottom:2px}
+.skillSlot b{display:block;font-size:10px;line-height:1.15;text-shadow:1px 1px 0 #000;overflow:hidden}
+.skillSlot .cd{position:absolute;left:0;bottom:0;height:4px;background:#ffd76a;width:0%}
+@media(max-width:640px){.skillSlot{min-height:52px}.skillSlot b{font-size:9px}}
 .techSlot{flex:1;min-height:34px;padding:3px 2px;text-align:center;background:linear-gradient(180deg,#232842,#12142a);border:2px solid #39406e;position:relative;overflow:hidden}
 .techSlot.sel{border-color:#ffd76a;box-shadow:0 0 10px rgba(255,215,106,.65),inset 0 0 12px rgba(255,215,106,.18)}
 .techSlot b{display:block;font-size:11px;line-height:1.15;text-shadow:1px 1px 0 #000}
@@ -38,7 +46,7 @@ border:1px solid #ffb3b3;box-shadow:0 0 10px rgba(255,40,60,.55);clip-path:polyg
 #questText{font-size:13px;font-weight:800;text-shadow:1px 1px 0 #000;line-height:1.35}
 #questDist{font-size:11px;color:#9be7ff;font-weight:800}
 #rightTop{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-#minimap{width:128px;height:96px;border:2px solid #2c3350;outline:1px solid #000;background:#0b0e1a;image-rendering:pixelated;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#minimap{width:160px;height:120px;cursor:pointer;pointer-events:auto;border:2px solid #2c3350;outline:1px solid #000;background:#0b0e1a;image-rendering:pixelated;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .iconBtns{display:flex;gap:6px}
 .iconBtn{pointer-events:auto;cursor:pointer;border:2px solid #39406e;background:linear-gradient(180deg,#232842,#10122a);color:#eef2ff;
 font-weight:900;font-size:12px;padding:8px 10px;min-width:46px;min-height:42px;box-shadow:0 3px 0 #000}
@@ -93,8 +101,6 @@ background:linear-gradient(180deg,#2a3054,#14172e);border:2px solid #4a548c;box-
 .card{border:2px solid #39406e;background:linear-gradient(160deg,#1b1f3d,#0e1022);padding:9px;font-size:13px;line-height:1.5}
 .card b{font-size:14px}
 .rUR{color:#ffd76a;text-shadow:0 0 10px rgba(255,215,106,.8)}.rSSR{color:#e58aff}.rSR{color:#6ac4ff}.rR{color:#cdd6ff}
-.gachaResult{text-align:center;padding:14px 6px}
-.gachaResult .big{font-size:30px;font-weight:900;letter-spacing:.1em;text-shadow:3px 3px 0 #000,0 0 26px currentColor}
 #title{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;
 background:radial-gradient(90% 70% at 50% 30%,rgba(60,10,40,.55),rgba(4,5,10,.88) 70%),linear-gradient(180deg,rgba(4,5,10,.25),rgba(4,5,10,.92))}
 #title .sub{letter-spacing:.55em;font-size:12px;font-weight:900;color:#9be7ff;text-shadow:0 0 12px rgba(43,143,229,.9)}
@@ -107,7 +113,7 @@ filter:drop-shadow(4px 4px 0 #000) drop-shadow(0 0 26px rgba(255,40,60,.45))}
 #title .bigBtn{text-align:center;font-size:17px;padding:15px}
 #helpLine{position:absolute;left:8px;bottom:6px;z-index:5;font-size:11px;color:#aeb8e8;text-shadow:1px 1px 0 #000;pointer-events:none}
 body.touch #helpLine{display:none}
-@media(max-width:640px){#minimap{width:92px;height:70px}#hud{width:56vw}#bossBar{bottom:220px}
+@media(max-width:640px){#minimap{width:112px;height:84px}#hud{width:56vw}#bossBar{bottom:220px}
 #questBox{top:calc(158px + env(safe-area-inset-top));left:8px;transform:none;max-width:56vw;padding:5px 10px;text-align:left}
 #questText{font-size:12px}.iconBtn{min-width:44px;min-height:44px;padding:8px 6px;font-size:11px}}
 @media(max-height:500px){#hud{width:min(260px,46vw);padding:6px 8px}.techSlot{min-height:30px}
@@ -204,13 +210,15 @@ background:#14172e;color:#fff;font-weight:900;cursor:pointer}
   <div class="row1"><span id="gradeBadge">4級</span><span id="lvText">Lv.1</span><span id="moneyText"></span></div>
   <div class="bar hp"><i id="hpFill"></i><span id="hpText"></span></div>
   <div class="bar ce"><i id="ceFill"></i><span id="ceText"></span></div>
-  <div class="bar dom"><i id="domFill"></i><span id="domText">領域 0%</span></div>
+  <div class="bar dom"><i id="domFill"></i><span id="domText">集中 0%</span></div>
   <div id="techBar"></div>
+  <div id="skillBar" aria-label="技（1〜4キー／タップで発動）"></div>
 </div>
 <div id="questBox" class="panel"><div id="questTitle">任務</div><div id="questText"></div><div id="questDist"></div></div>
 <div id="rightTop">
-  <canvas id="minimap" width="128" height="96"></canvas>
+  <canvas id="minimap" width="160" height="120" title="タップで全体マップ"></canvas>
   <div class="iconBtns">
+    <button class="iconBtn" id="mapBtn">🗺️ マップ</button>
     <button class="iconBtn" id="phoneBtn">📱 スマホ<span id="phoneBadge"></span></button>
     <button class="iconBtn" id="menuBtn">☰ メニュー</button>
     <button class="iconBtn" id="soundBtn">♪ ON</button>
@@ -221,7 +229,7 @@ background:#14172e;color:#fff;font-weight:900;cursor:pointer}
 <div id="interact" class="panel"></div>
 <div id="joy"><div id="joyKnob"></div></div>
 <div id="btns">
-  <button class="abtn" id="btnDom">領域<small>展開</small></button>
+  <button class="abtn" id="btnDom">奥義<small>解放</small></button>
   <button class="abtn" id="btnDodge">回避</button>
   <button class="abtn" id="btnHeal">反転<small>回復</small></button>
   <button class="abtn" id="btnTech">術式</button>
@@ -396,7 +404,7 @@ const NPCS=[
  {id:"yaga",name:"夜蛾正道",role:"呪術高専・学長",x:430,y:410,col:"#1c1e2e",hair:"#14141e",skin:"#e8b088",hairStyle:"spiky",accessory:"sunglasses",build:"muscular",
   lines:["呪術師に悔いのない死はない。だからこそ、生きて帰れ。","お前の術式はお前のものだ。型にはまるな。","仲間を信じろ。それも術師の力だ。"]},
  {id:"gojo",name:"五条悟",role:"特級術師・担任",x:640,y:430,col:"#232a4a",hair:"#eef2ff",skin:"#f7d2ae",hairStyle:"spiky",accessory:"blindfold",
-  lines:["大丈夫、僕がついてる。…まあ、戦うのは君だけどね。","黒閃は狙うものじゃない。集中の先に、勝手に来るものだよ。","領域展開は切り札。ゲージが満ちたら、遠慮なくぶちかましな。"]},
+  lines:["大丈夫、僕がついてる。…まあ、戦うのは君だけどね。","黒閃は狙うものじゃない。集中の先に、勝手に来るものだよ。","切り札は領域展開か奥義。ゲージが満ちたら、遠慮なくぶちかましな。"]},
  {id:"shoko",name:"家入硝子",role:"反転術式の使い手",x:690,y:640,col:"#e8ecf5",hair:"#5a4632",skin:"#f7d2ae",hairStyle:"long",heal:true,
   lines:["あら、ボロボロね。反転術式で治してあげる。","無茶したら、次は入院よ。"]},
  {id:"itadori",name:"虎杖悠仁",role:"1年・宿儺の器",x:360,y:560,col:"#232a4a",hair:"#e8a0b4",skin:"#f2c49b",hairStyle:"spiky",
@@ -418,7 +426,7 @@ const NPCS=[
  {id:"okkotsu",name:"乙骨憂太",role:"特級術師・術式模倣",x:1050,y:560,col:"#e8ecf5",hair:"#22242e",skin:"#f7d2ae",hairStyle:"standard",
   lines:["僕も最初は力の制御ができなかった。焦らなくていいよ。","里香と一緒に戦う。守りたい人がいるから強くなれる。","術式は真似できても、想いは真似できないんだ。"]},
  {id:"mei",name:"冥冥",role:"1級術師・黒鳥操術",x:1760,y:1010,col:"#3a2e4a",hair:"#c9d2e8",skin:"#f7d2ae",hairStyle:"long",shop:true,
-  lines:["いい仕事には、いい報酬を。呪具も薬も揃えてあるわ。","烏は空から戦況を見せてくれる。情報は金になるの。","呪石はガチャで術式と交換できる。貯めておきなさい。"]},
+  lines:["いい仕事には、いい報酬を。呪具も薬も揃えてあるわ。","烏は空から戦況を見せてくれる。情報は金になるの。","呪石は購買で呪具や術式の強化に使える。貯めておきなさい。"]},
  {id:"choso",name:"脹相",role:"受肉体・赤血操術",x:1450,y:2050,col:"#e8e0d0",hair:"#2c2438",skin:"#f2c49b",hairStyle:"twin",
   lines:["弟たちを守るのが兄の務めだ。","赤血操術は血を操る。穿血は速い、油断するな。","…お前とは、戦いたくないな。"]},
  {id:"shrine",name:"火守",role:"火山神社・神主",x:2870,y:1980,col:"#e8e0d0",hair:"#c9c9c9",skin:"#e8b088",hairStyle:"standard",
@@ -484,13 +492,14 @@ const TECHS={
  shrineTech:{name:"御廚子・解",rarity:"UR",ce:26,cd:6,dmg:2.6,col:"#ff5d6c",desc:"見えない斬撃で敵を切り刻む",kind:"slash"},
  ratio:{name:"十劃呪法",rarity:"SR",ce:14,cd:4,dmg:1.9,col:"#ffd76a",desc:"7:3の弱点を正確に突く",kind:"proj",spd:760},
  murasaki:{name:"虚式・茈",rarity:"UR",ce:40,cd:12,dmg:4.2,col:"#a02be5",desc:"仮想の質量を放つ必殺の一撃"},
- none:{name:"体術・呪具",rarity:"R",ce:0,cd:2.2,dmg:1.6,col:"#7dffc4",desc:"天与呪縛の肉体と呪具で戦う。呪力は一切使わない"},
+ none:{name:"体術・呪具",rarity:"R",ce:0,cd:2.2,dmg:1.6,col:"#7dffc4",desc:"天与呪縛専用。游雲・万里ノ鎖・釈魂刀・超高速移動の4技を1〜4で直接使う。呪力は一切使わない"},
 };
 const WEAPONS={
  tozama:{name:"屠坐魔",rarity:"R",atk:4,desc:"呪力を帯びた短刀"},
  playcloud:{name:"游雲",rarity:"SR",atk:9,desc:"三節棍の特級呪具"},
  amano:{name:"天逆鉾",rarity:"SSR",atk:15,desc:"術式を強制解除する短剣"},
  soul:{name:"釈魂刀",rarity:"UR",atk:24,desc:"魂を直接斬る刀"},
+ chain:{name:"万里ノ鎖",rarity:"SSR",atk:18,desc:"無限に伸びる鎖。敵を捕らえて引き寄せる"},
 };
 const RARITY_COL={R:"#cdd6ff",SR:"#6ac4ff",SSR:"#e58aff",UR:"#ffd76a"};
 const GRADES=["4級","3級","2級","準1級","1級","特級"];
@@ -565,7 +574,7 @@ const STORY={
   outro:[{who:"禪院真希",text:"やったね。…でも、呪霊たちが連携してる。誰かが糸を引いてる。"}]},
  6:{intro:[{who:"五条悟",text:"漏瑚は火山の呪霊。領域展開までしてくる。ゲージを溜めて、対抗しな。"},
    {who:"漏瑚",text:"人間どもめ…我ら呪霊こそ、真の人間だ！",
-    choices:[{label:"五条の助言通り領域を溜める",reply:"冷静に呪力を練る。領域ゲージが満ちていく。",flag:"gojoAdvice",effect:"domain60"},
+    choices:[{label:"五条の助言通り切り札を溜める",reply:"冷静に呪力を練る。切り札ゲージが満ちていく。",flag:"gojoAdvice",effect:"domain60"},
              {label:"真っ向勝負を挑む（漏瑚が激昂）",reply:"漏瑚の炎が膨れ上がった。強敵だが、得るものも大きい。",flag:"jogoRush",strengthenBoss:1.2,effect:"exp80"}]}],
   outro:[{who:"五条悟",text:"よく生き残ったね。…繁華街で異変だ。百鬼夜行の前哨戦かもしれない。"}]},
  7:{intro:[{who:"伊地知潔高",text:"繁華街に呪霊の大群です！ 民間人の避難は私たちが。あなたは祓除を！"},
@@ -594,7 +603,7 @@ const STORY={
   outro:[{who:"五条悟",text:"行ってらっしゃい。…大丈夫、君ならやれる。"}]},
  11:{intro:[{who:"両面宿儺",text:"ほう、面白い術式だ。…楽しませてくれるな、小僧。"},
    {who:"？？？",text:"火山神社に呪いの王が降臨した。領域展開・伏魔御廚子に備えよ。",
-    choices:[{label:"仲間を信じて戦う",reply:"背中を預けられる仲間がいる。領域ゲージが満ちた。",flag:"trustAllies",bondAll:1,effect:"domain100"},
+    choices:[{label:"仲間を信じて戦う",reply:"背中を預けられる仲間がいる。切り札ゲージが満ちた。",flag:"trustAllies",bondAll:1,effect:"domain100"},
              {label:"宿儺の力を受け入れる（闇）",reply:"呪いの王の力が流れ込む。攻撃力が上がるが、宿儺もまた強くなる…。",flag:"sukunaPact",strengthenBoss:1.18,effect:"domain100"},
              {label:"正面から祓う",reply:"小細工なし。特級術師として、王に挑む。",flag:"faceSukuna",effect:"exp100"}]}],
   outro:[{who:"五条悟",text:"…やったね。東京は救われた。君は特級術師だ。"},
@@ -631,7 +640,7 @@ const ENEMY_WEAK={g4:{weak:"physical",resist:"ce"},g3:{weak:"sound",resist:"bloo
 const BINDINGS={
  disclose:{name:"術式の開示",desc:"術式ダメージ+20%。代わりに被ダメージ+10%"},
  timelimit:{name:"時間制限の縛り",desc:"術式の再使用-20%。代わりに呪力消費+20%"},
- range:{name:"範囲限定の縛り",desc:"領域ダメージ+35%。代わりに領域ゲージが溜まりにくい"},
+ range:{name:"範囲限定の縛り",desc:"領域／奥義ダメージ+35%。代わりに切り札ゲージが溜まりにくい"},
  flesh:{name:"肉体の代償",desc:"攻撃力+15%。代わりに最大HP-10%"},
  conserve:{name:"呪力温存の縛り",desc:"呪力回復+60%。代わりに術式ダメージ-10%"},
 };
@@ -683,16 +692,17 @@ const ACHIEVEMENTS={
 };
 /* ================= 状態 ================= */
 const DEFAULT_KEYBINDS={up:"w",down:"s",left:"a",right:"d",attack:"j",technique:"k",dodge:"l",
- heal:"q",domain:"r",talk:"e",potion:"f",phone:"p",menu:"m"};
+ heal:"q",domain:"r",talk:"e",potion:"f",phone:"p",menu:"m",map:"n",skill1:"1",skill2:"2",skill3:"3",skill4:"4"};
 const KEYBIND_LABELS={up:"上へ移動",down:"下へ移動",left:"左へ移動",right:"右へ移動",attack:"攻撃",
- technique:"術式",dodge:"回避",heal:"反転術式（回復）",domain:"領域展開",talk:"話す",potion:"回復薬",
- phone:"スマホ",menu:"メニュー"};
+ technique:"術式（順に発動）",skill1:"技1を直接発動",skill2:"技2を直接発動",skill3:"技3を直接発動",
+ skill4:"技4を直接発動",dodge:"回避",heal:"反転術式（回復）",domain:"領域展開／奥義",talk:"話す",potion:"回復薬",
+ phone:"スマホ",menu:"メニュー",map:"全体マップ"};
 function defaultState(){return{
  x:520,y:560,lv:1,exp:0,hp:120,ce:60,money:2000,stones:90,potions:3,
- questIdx:0,questProgress:0,kills:0,blackFlash:0,bossKills:0,deaths:0,
- ownedTech:{nail:1,projection:1},equipped:["nail","projection",null],selTech:0,
+ questIdx:0,questProgress:0,bossDefeatedQuest:-1,pendingBoss:null,kills:0,blackFlash:0,bossKills:0,deaths:0,
+ ownedTech:{basic:1},equipped:["basic",null,null],selTech:0,
  ownedWeapon:{},weapon:null,upAtk:0,upDef:0,upHp:0,
- gachaPity:0,gachaPulls:0,domain:0,sound:true,dayTime:0.35,playSec:0,cleared:false,
+ domain:0,sound:true,dayTime:0.35,playSec:0,cleared:false,
  name:"新人術師",appearance:{hairStyle:"standard",hairColor:"black",eyes:"normal",outfit:"uniform",build:"normal",skin:"light",accessory:"none"},
  birthTech:"basic",buffs:[],debuffs:[],storyFlags:{},bonds:{},choices:[],ending:null,alliesUnlocked:["fushiguro"],ally:"fushiguro",
  subDone:{},subActive:null,subProgress:0,relics:{},traces:{},zoneEvents:{},allyStories:{},mastery:{},bindings:[],
@@ -773,9 +783,23 @@ const expMul=()=>(hasBuff("growth")?1.35:1)*(hasDebuff("slowGrowth")?0.75:1);
 const moneyMul=()=>(hasDebuff("debt")?0.8:1);
 const speedMul=()=>(hasBuff("body")?1.1:1)*(hasBuff("heavenly")?1.25:1)*(hasDebuff("slow")?0.85:1);
 const expNeed=()=>Math.floor(60*Math.pow(S.lv,1.45));
-function save(){try{S.playSec=Math.floor(S.playSec);localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function save(){try{
+ if(typeof player!=="undefined"&&started&&isFinite(player.x)&&isFinite(player.y)){S.x=player.x;S.y=player.y;}
+ S.playSec=Math.floor(isFinite(S.playSec)?S.playSec:0);
+ localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+/* リロード・タブを閉じる直前に必ず保存する */
+try{window.addEventListener("pagehide",()=>{if(started)save();});
+ window.addEventListener("beforeunload",()=>{if(started)save();});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden&&started)save();});}catch(e){}
 function load(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;
- const d=JSON.parse(raw);const base=defaultState();
+ let d;try{d=JSON.parse(raw);}catch(err){
+  /* 壊れたセーブは退避して新規開始できるようにする（起動不能防止） */
+  try{localStorage.setItem(SAVE_KEY+"_corrupt",raw);localStorage.removeItem(SAVE_KEY);}catch(e2){}
+  return false;}
+ if(!d||typeof d!=="object"||Array.isArray(d)){
+  try{localStorage.setItem(SAVE_KEY+"_corrupt",raw);localStorage.removeItem(SAVE_KEY);}catch(e2){}
+  return false;}
+ const base=defaultState();
  for(const k in base)if(d[k]!==undefined)base[k]=d[k];
  S=base;
  S.appearance=Object.assign(defaultState().appearance,S.appearance||{});
@@ -798,8 +822,54 @@ function load(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return fals
  if((S.buffs||[]).includes("heavenly")){S.birthTech="none";S.ownedTech={none:1};
   S.equipped=["none",null,null];S.selTech=0;S.ce=0;
   if(!S.weapon){S.ownedWeapon=S.ownedWeapon||{};S.ownedWeapon.tozama=S.ownedWeapon.tozama||1;S.weapon="tozama";}}
- S.hp=clamp(S.hp,1,maxHp());S.ce=clamp(S.ce,0,maxCe());
- S.equipped=(S.equipped||[]).slice(0,3);while(S.equipped.length<3)S.equipped.push(null);
+ /* 生得術式は生涯固定。旧セーブで他術式を持っていても生得術式だけを保持する */
+ if((S.buffs||[]).includes("heavenly"))S.birthTech="none";
+ if(!TECHS[S.birthTech])S.birthTech="basic";
+ const birthLv=Math.min(10,Math.max(1,(S.ownedTech||{})[S.birthTech]||1));
+ S.ownedTech={};S.ownedTech[S.birthTech]=birthLv;
+ S.equipped=[S.birthTech,null,null];S.selTech=0;
+ if(!S.ownedWeapon||typeof S.ownedWeapon!=="object")S.ownedWeapon={};
+ for(const k in S.ownedWeapon)if(!WEAPONS[k])delete S.ownedWeapon[k];
+ if(S.weapon&&!S.ownedWeapon[S.weapon])S.weapon=null;
+ /* 数値・範囲の正規化（NaNや範囲外で画面が止まる／真っ黒になるのを防ぐ） */
+ const num=(v,def)=>isFinite(+v)?+v:def;
+ S.lv=clamp(Math.floor(num(S.lv,1)),1,99);S.exp=Math.max(0,num(S.exp,0));
+ S.money=Math.max(0,Math.floor(num(S.money,0)));S.stones=Math.max(0,Math.floor(num(S.stones,0)));
+ S.potions=Math.max(0,Math.floor(num(S.potions,0)));
+ S.x=clamp(num(S.x,520),40,WORLD.w-40);S.y=clamp(num(S.y,560),40,WORLD.h-40);
+ S.questIdx=clamp(Math.floor(num(S.questIdx,0)),0,QUESTS.length);
+ S.questProgress=Math.max(0,Math.floor(num(S.questProgress,0)));
+ if(QUESTS[S.questIdx]&&QUESTS[S.questIdx].type==="kill")
+  S.questProgress=Math.min(S.questProgress,QUESTS[S.questIdx].count);
+ S.kills=Math.max(0,Math.floor(num(S.kills,0)));S.blackFlash=Math.max(0,Math.floor(num(S.blackFlash,0)));
+ S.bossKills=Math.max(0,Math.floor(num(S.bossKills,0)));S.deaths=Math.max(0,Math.floor(num(S.deaths,0)));
+ S.upAtk=clamp(Math.floor(num(S.upAtk,0)),0,99);S.upDef=clamp(Math.floor(num(S.upDef,0)),0,99);
+ S.upHp=clamp(Math.floor(num(S.upHp,0)),0,99);
+ S.domain=clamp(num(S.domain,0),0,100);S.dayTime=((num(S.dayTime,0.35)%1)+1)%1;
+ S.playSec=Math.max(0,num(S.playSec,0));S.ngPlus=clamp(Math.floor(num(S.ngPlus,0)),0,99);
+ S.bossDefeatedQuest=Math.floor(num(S.bossDefeatedQuest,-1));
+ if(S.pendingBoss&&!SPAREABLE[S.pendingBoss])S.pendingBoss=null;
+ S.buffs=S.buffs.filter(id=>typeof BUFFS!=="undefined"&&BUFFS[id]);
+ S.debuffs=S.debuffs.filter(id=>typeof DEBUFFS!=="undefined"&&DEBUFFS[id]);
+ S.bindings=S.bindings.filter(id=>BINDINGS[id]).slice(0,2);
+ S.alliesUnlocked=[...new Set(S.alliesUnlocked.filter(id=>ALLIES[id]))];
+ if(S.ally&&!S.alliesUnlocked.includes(S.ally))S.ally=S.alliesUnlocked[0]||null;
+ if(S.subActive&&!SUBQUESTS.some(x=>x.id===S.subActive)){S.subActive=null;S.subProgress=0;}
+ S.subProgress=Math.max(0,Math.floor(num(S.subProgress,0)));
+ const validJob=j=>j&&typeof j==="object"&&zoneById(j.zone)&&(j.type==="kill"||j.type==="visit")
+  &&j.reward&&isFinite(j.reward.money)&&isFinite(j.reward.stones)&&isFinite(j.reward.exp);
+ if(S.phoneJob&&!validJob(S.phoneJob))S.phoneJob=null;
+ if(S.phoneJob){S.phoneJob.progress=clamp(Math.floor(num(S.phoneJob.progress,0)),0,S.phoneJob.count||1);
+  if(S.phoneJob.status!=="done")S.phoneJob.status="active";}
+ S.phoneOffers=S.phoneOffers.filter(validJob);
+ S.phoneMsgs=S.phoneMsgs.filter(m=>m&&typeof m==="object"&&typeof m.text==="string");
+ for(const k in S.mastery)S.mastery[k]=Math.max(0,num(S.mastery[k],0));
+ for(const k in S.bonds)S.bonds[k]=clamp(num(S.bonds[k],0),-5,10);
+ if(typeof APPEARANCE_OPTS!=="undefined"){
+  for(const k in APPEARANCE_OPTS){
+   if(!APPEARANCE_OPTS[k].opts.some(o=>o.id===S.appearance[k]))
+    S.appearance[k]=defaultState().appearance[k];}}
+ S.hp=clamp(num(S.hp,maxHp()),1,maxHp());S.ce=clamp(num(S.ce,maxCe()),0,maxCe());
  return true;}catch(e){return false;}}
 const hasSave=()=>{try{return !!localStorage.getItem(SAVE_KEY);}catch(e){return false;}};
 /* ================= 音 ================= */
@@ -817,7 +887,7 @@ const sfx={
  die:()=>beep(320,.25,"triangle",.06,-240), coin:()=>{beep(880,.08,"square",.04);setTimeout(()=>beep(1320,.12,"square",.04),70);},
  level:()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16,"square",.05),i*95));},
  domain:()=>{beep(65,.9,"sawtooth",.1,30);beep(1046,.7,"sine",.05,-500);},
- gacha:()=>{[392,523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.14,"triangle",.05),i*80));},
+ fanfare:()=>{[392,523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.14,"triangle",.05),i*80));},
  quest:()=>{[659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.15,"square",.05),i*100));},
  dodge:()=>beep(300,.09,"sine",.035,260), heal:()=>beep(660,.3,"sine",.05,330),
 };
@@ -1053,7 +1123,7 @@ function drawDog(x,y,t,flip){
 }
 
 /* ================= ランタイム ================= */
-let started=false,paused=true,modalOpen=false;
+let started=false,paused=true,modalOpen=false,modalLocked=false;
 let cam={x:0,y:0},shake=0,hitstop=0,slowmo=0,time=0;
 let enemies=[],projectiles=[],particles=[],floaters=[],hazards=[],summons=[],drops=[];
 let player={x:S.x,y:S.y,vx:0,vy:0,face:Math.PI/2,walk:0,moving:false,atkCd:0,techCd:{},skillIdx:{},dodgeCd:0,dodgeT:0,invuln:0,flash:0,atkAnim:0,healCd:0,chain:0,chainT:0,surgeT:40,atkBuffT:0,spdBuffT:0,defBuffT:0,poisonT:0,burnT:0,slowT:0};
@@ -1062,6 +1132,7 @@ let keys={},joyVec={x:0,y:0,active:false};
 let weather={rain:false,t:40};
 let domainFx={t:0};
 let spawnTimer=0,saveTimer=0,questCheckTimer=0,exploreTimer=0,lastZoneId=null;
+let killStreak=0,killStreakT=0;
 let eid=1;
 function syncPlayerFromState(){player.x=S.x;player.y=S.y;}
 function spawnAlly(){const id=S.ally;
@@ -1102,13 +1173,17 @@ function collideCircle(o,r){
 }
 const blockedAt=(x,y,r)=>BUILDINGS.some(b=>x>b.x-r&&x<b.x+b.w+r&&y>b.y-r&&y<b.y+b.h+r);
 /* ---- 敵 ---- */
-function spawnEnemy(type,x,y,opts){opts=opts||{};const def=ENEMY_TYPES[type];
- const scale=(1+Math.max(0,S.lv-1)*0.045+(opts.scale||0))*(1+(S.ngPlus||0)*0.4);
+function spawnEnemy(type,x,y,opts){opts=opts||{};let def=ENEMY_TYPES[type];
+ const elite=!!opts.elite&&!def.boss;
+ if(elite)def=Object.assign({},def,{name:"凶悪な"+def.name,hp:def.hp*3.0,atk:def.atk*1.5,
+  exp:def.exp,money:def.money,r:def.r+7,col:"#8f1c2e",eye:"#ffd76a",aggro:def.aggro+70});
+ /* 難易度：敵HPは基礎+25%（ボスはさらに+5%）、攻撃+20%、レベル連動も強化 */
+ const scale=(1.25+Math.max(0,S.lv-1)*0.055+(opts.scale||0))*(def.boss?1.05:1)*(1+(S.ngPlus||0)*0.4);
  const e={id:eid++,type,def,x,y,vx:0,vy:0,r:def.r,hp:def.hp*scale,maxhp:def.hp*scale,
-  atk:def.atk*(1+Math.max(0,S.lv-1)*0.03)*(1+(S.ngPlus||0)*0.15),state:"wander",t:rand(0,2),wt:rand(0,3),wx:x,wy:y,
+  atk:def.atk*1.2*(def.boss?1.02:1)*(1+Math.max(0,S.lv-1)*0.04)*(1+(S.ngPlus||0)*0.15),state:"wander",t:rand(0,2),wt:rand(0,3),wx:x,wy:y,
   learned:{},atkAnim:0,walkPhase:rand(0,6),slot:eid%8,
   atkCd:rand(.4,1.2),windup:0,flash:0,stun:0,slow:0,seed:Math.random(),quest:!!opts.quest,
-  boss:!!def.boss,phase:1,hazardCd:3,summonCd:8,skillCd:rand(2.5,4.5),skillIdx:0,dead:false,kbX:0,kbY:0,burnT:0,freezeT:0};
+  boss:!!def.boss,elite,phase:1,hazardCd:3,summonCd:8,skillCd:rand(2.5,4.5),skillIdx:0,dead:false,kbX:0,kbY:0,burnT:0,freezeT:0};
  enemies.push(e);burst(x,y,def.col2,14,90,.5,4);return e;}
 function ambientTypeFor(zone){
  const r=Math.random();
@@ -1140,11 +1215,38 @@ function spawnAmbient(){
   const x=clamp(player.x+Math.cos(a)*d,60,WORLD.w-60),y=clamp(player.y+Math.sin(a)*d,60,WORLD.h-60);
   if(blockedAt(x,y,30))continue;
   if(zoneAt(x,y)&&zoneAt(x,y).id==="school"&&Math.random()<.75)continue;
-  spawnEnemy(ambientTypeFor(zoneAt(x,y)),x,y);return;}}
+  const elite=Math.random()<0.12&&S.lv>=3;
+   const e=spawnEnemy(ambientTypeFor(zoneAt(x,y)),x,y,{elite});
+   if(elite&&dist(player,e)<900)toast("凶悪な精鋭呪霊の気配…！<br><span style='font-size:.55em'>強いが報酬が大きい</span>",2000);
+   return;}}
 function questTargetPos(){
  const q=QUESTS[S.questIdx];if(!q)return null;
- if(q.type==="talk"){const n=NPCS.find(n=>n.id===q.npc);return n?{x:n.x,y:n.y}:null;}
- const z=zoneById(q.zone);return{x:z.x+z.w/2,y:z.y+z.h/2};}
+ if(q.type==="talk"){const n=NPCS.find(n=>n.id===q.npc);return n?{x:n.x,y:n.y,label:n.name}:null;}
+ if(q.type==="boss"){const b=enemies.find(e=>e.boss&&e.quest&&!e.dead);
+  if(b)return{x:b.x,y:b.y,label:b.def.name};}
+ if(q.type==="kill"){let best=null,bd=1e18;
+  for(const e of enemies){if(e.dead||!e.quest)continue;
+   const d=Math.hypot(e.x-player.x,e.y-player.y);if(d<bd){bd=d;best=e;}}
+  if(best)return{x:best.x,y:best.y,label:best.def.name};}
+ const z=zoneById(q.zone);return{x:z.x+z.w/2,y:z.y+z.h/2,label:z.name};}
+function spawnInZone(type,zoneId,opts){
+ const z=zoneById(zoneId);if(!z)return null;
+ let x,y,tries=0;
+ do{x=rand(z.x+70,z.x+z.w-70);y=rand(z.y+70,z.y+z.h-70);tries++;}
+ while(blockedAt(x,y,34)&&tries<20);
+ return spawnEnemy(type,x,y,opts||{});}
+function ensureJobEnemies(){
+ /* サブクエスト・スマホ仕事の対象が湧かずに進まない事態を防ぐ */
+ if(S.subActive){const sq=SUBQUESTS.find(x=>x.id===S.subActive);
+  if(sq&&sq.zone){const remain=sq.count-S.subProgress;
+   const alive=enemies.filter(e=>!e.dead&&zoneAt(e.x,e.y)&&zoneAt(e.x,e.y).id===sq.zone&&(!sq.etype||e.type===sq.etype)).length;
+   for(let i=alive;i<Math.min(remain,4);i++)
+    spawnInZone(sq.etype||ambientTypeFor(zoneById(sq.zone)),sq.zone,{});}}
+ const j=S.phoneJob;
+ if(j&&j.status==="active"&&j.type==="kill"){
+  const remain=j.count-j.progress;
+  const alive=enemies.filter(e=>!e.dead&&e.type===j.etype&&zoneAt(e.x,e.y)&&zoneAt(e.x,e.y).id===j.zone).length;
+  for(let i=alive;i<Math.min(remain,4);i++)spawnInZone(j.etype,j.zone,{});}}
 function ensureQuestEnemies(){
  if(storyTransition)return;
  const q=QUESTS[S.questIdx];if(!q)return;
@@ -1195,10 +1297,12 @@ function damageEnemy(e,dmg,opts){opts=opts||{};if(e.dead)return;
   shockFx(e.x,e.y,"#ff2b4a",150);fxFlash("#ff2038",0.34);sfx.crit();
   if(opts.critText==="急所!")showSkill("急所","天与の肉体が捉えた","#7dffc4");
   else if(opts.critText==="必中!")showSkill("必中","領域の必中必殺","#e58aff");
+  else if(opts.critText==="奥義!")showSkill("奥義","集中を解き放つ一撃","#ffd76a");
   else showSkill("黒閃","空間が歪む一撃","#ff2b4a");
   if(navigator.vibrate)navigator.vibrate([45,30,70]);}
  else sfx.hit();
- S.domain=clamp(S.domain+(crit?5:1.6)*domainGainMul()*(hasBinding("range")?0.7:1),0,100);
+ S.domain=clamp(S.domain+((crit?5:1.6)+(weakHit?2.2:0))*domainGainMul()*(hasBinding("range")?0.7:1),0,100);
+ if(weakHit&&!hasBuff("heavenly"))S.ce=clamp(S.ce+2,0,maxCe()); /* 弱点を突くと呪力が少し戻る */
  if(e.hp<=0)killEnemy(e);}
 function checkAchievements(){
  const done=Object.keys(S.subDone||{}).length;
@@ -1219,16 +1323,24 @@ function killEnemy(e){e.dead=true;S.kills++;
  if(e.boss){fxFlash("#e8d8ff",0.62);slowmo=Math.max(slowmo,0.55);hitstop=Math.max(hitstop,0.18);
   shake=Math.max(shake,17);showSkill("撃破",e.def.name,"#ffd76a");sfx.domain();
   if(navigator.vibrate)navigator.vibrate([70,40,110]);}
- const expGain=Math.round(e.def.exp*(1+(S.ngPlus||0)*0.5)),moneyGain=Math.round(e.def.money*0.45*rand(.85,1.2)*moneyMul()*(hasBuff("luck")?1.2:1)*(1+(S.ngPlus||0)*0.5));
+ killStreak++;killStreakT=6;S.comboBest=Math.max(S.comboBest||0,killStreak);
+ const streakMul=1+Math.min(0.5,(killStreak-1)*0.05); /* 連鎖祓除ボーナス（最大+50%） */
+ if(killStreak===5||killStreak===10||killStreak===20){const bonus=killStreak*2;S.stones+=bonus;
+  toast("連鎖祓除 "+killStreak+"体！<br><span style='font-size:.55em'>報酬ボーナス中・呪石+"+bonus+"</span>",2200);
+  showSkill(killStreak+"連鎖祓除","報酬アップ中","#ffd76a");sfx.coin();}
+ else if(killStreak>=3)floater(player.x,player.y-84,killStreak+"連鎖祓除","#ffd76a",16);
+ const eliteMul=e.elite?3:1;
+ const expGain=Math.round(e.def.exp*eliteMul*streakMul*(1+(S.ngPlus||0)*0.5)),moneyGain=Math.round(e.def.money*0.5*eliteMul*streakMul*rand(.85,1.2)*moneyMul()*(hasBuff("luck")?1.2:1)*(1+(S.ngPlus||0)*0.5));
  gainExp(expGain);S.money+=moneyGain;
+ if(!hasBuff("heavenly"))S.ce=clamp(S.ce+4,0,maxCe()); /* 祓除で呪力が少し戻り、テンポが回る */
  floater(e.x,e.y-34,"+"+moneyGain+"円","#ffd76a",13);
- if(Math.random()<(hasBuff("luck")?0.16:0.10)||e.boss){const st=e.boss?irand(25,45):irand(2,6);S.stones+=st;
+ if(Math.random()<(hasBuff("luck")?0.16:0.10)||e.boss||e.elite){const st=e.boss?irand(25,45):e.elite?irand(12,22):irand(2,6);S.stones+=st;
   floater(e.x,e.y-52,"呪石 +"+st,"#9be7ff",13);}
  if(Math.random()<0.07){S.potions++;floater(e.x,e.y-70,"回復薬 +1","#7dffc4",13);}
  S.domain=clamp(S.domain+(e.boss?30:4)*domainGainMul(),0,100);
  /* サブクエスト進行 */
  if(S.subActive){const sq=SUBQUESTS.find(x=>x.id===S.subActive);
-  if(sq&&(!sq.zone||(zoneAt(e.x,e.y)&&zoneAt(e.x,e.y).id===sq.zone))&&(!sq.etype||e.type===sq.etype)){
+  if(sq&&((sq.etype&&e.type===sq.etype)||(!sq.etype&&sq.zone&&zoneAt(e.x,e.y)&&zoneAt(e.x,e.y).id===sq.zone)||(!sq.etype&&!sq.zone))){
    S.subProgress++;
    if(S.subProgress>=sq.count){S.subDone[sq.id]=true;S.subActive=null;S.subProgress=0;
     S.money+=sq.reward.money;S.stones+=sq.reward.stones;gainExp(sq.reward.exp);
@@ -1238,25 +1350,28 @@ function killEnemy(e){e.dead=true;S.kills++;
  phoneJobKill(e);
  checkAchievements();checkTitles();
  const q=QUESTS[S.questIdx];
- if(e.quest&&q){
-  if(q.type==="kill"){S.questProgress=Math.min(q.count,S.questProgress+1);
-   toast("祓除 "+S.questProgress+" / "+q.count,1100);
-   if(S.questProgress>=q.count)completeQuest();}
-  else if(q.type==="boss"&&e.boss){bossDefeatedChoice(e);}}
+ if(q&&!storyTransition){
+  if(q.type==="kill"){
+   const ez=zoneAt(e.x,e.y);
+   if(e.quest||(e.type===q.etype&&ez&&ez.id===q.zone)){
+    S.questProgress=Math.min(q.count,S.questProgress+1);
+    toast("任務 祓除 "+S.questProgress+" / "+q.count,1100);
+    if(S.questProgress>=q.count)completeQuest();}}
+  else if(q.type==="boss"&&e.boss&&e.type===q.boss){bossDefeatedChoice(e);}}
  updateHUD();save();}
 function gainExp(n){S.exp+=Math.round(n*expMul());
  while(S.exp>=expNeed()){S.exp-=expNeed();S.lv++;S.hp=maxHp();S.ce=maxCe();
   toast("LEVEL UP! Lv."+S.lv+"（"+gradeOf(S.lv)+"）",2200);sfx.level();
   burst(player.x,player.y-30,"#ffd76a",70,280,1,6);shockFx(player.x,player.y,"#ffd76a",160);fxFlash("#ffd76a",0.3);
-  const unlock={3:"speech",5:"shikigami",7:"blood",9:"ao",12:"aka"};
-  const t=unlock[S.lv];
-  if(t&&hasBuff("heavenly")){S.upAtk++;setTimeout(()=>toast("体術が冴える（攻撃力アップ）",2400),900);}
-  else if(t&&!S.ownedTech[t]){S.ownedTech[t]=1;setTimeout(()=>toast("術式習得「"+TECHS[t].name+"」",2400),900);}
+  if([3,5,7,9,12].includes(S.lv)){
+   if(hasBuff("heavenly")){S.upAtk++;setTimeout(()=>toast("体術が冴える（攻撃力アップ）",2400),900);}
+   else{S.mastery=S.mastery||{};S.mastery[S.birthTech]=(S.mastery[S.birthTech]||0)+5;
+    setTimeout(()=>toast("生得術式「"+TECHS[S.birthTech].name+"」の理解が深まった（熟練度+5）",2400),900);}}
   if(navigator.vibrate)navigator.vibrate([30,40,30]);}}
 const SPAREABLE={
  hanami:{flag:"sparedHanami",spareLabel:"見逃す（森へ帰す）",spareText:"花御は静かに森へ消えた。森の呪力が君を癒す。真希は複雑な顔をしたが、何も言わなかった。",
   spare:()=>{S.hp=maxHp();S.ce=maxCe();S.domain=100;addBond("maki",1);}},
- jogo:{flag:"sparedJogo",spareLabel:"見逃す（退かせる）",spareText:"漏瑚は舌打ちして火山へ退いた。「次は殺す」…いずれまた会うだろう。領域の感覚を掴んだ。",
+ jogo:{flag:"sparedJogo",spareLabel:"見逃す（退かせる）",spareText:"漏瑚は舌打ちして火山へ退いた。「次は殺す」…いずれまた会うだろう。切り札の感覚を掴んだ。",
   spare:()=>{S.domain=100;gainExp(120);}},
  geto:{flag:"sparedGeto",spareLabel:"見逃す（取引する）",spareText:"夏油は笑って去った。「また会おう」呪石と情報を得たが、乙骨の表情は曇っている。",
   spare:()=>{S.stones+=60;addBond("okkotsu",-2);}},
@@ -1266,10 +1381,11 @@ const SPAREABLE={
   spare:()=>{S.domain=100;}},
 };
 let pendingBossChoice=null;
-let storyTransition=false;
+let storyTransition=false,transitionIdle=0;
 function bossDefeatedChoice(e){S.bossDefeatedQuest=S.questIdx;
  const sp=SPAREABLE[e.type];
- if(!sp){S.bossKills++;completeQuest();return;}
+ if(!sp){S.pendingBoss=null;S.bossKills++;completeQuest();return;}
+ S.pendingBoss=e.type;save(); /* 選択前に再読み込みしても詰まないよう保存する */
  if(pendingBossChoice===e)return;
  pendingBossChoice=e;
  const isSukuna=e.type==="sukuna";
@@ -1278,25 +1394,34 @@ function bossDefeatedChoice(e){S.bossDefeatedQuest=S.questIdx;
   showModal(e.def.name+" 撃破",
    "<p>"+e.def.name+"が倒れた。とどめを刺すか、"+(isSukuna?"封印するか、器として宿すか":"見逃すか")+"。選択で物語が変わる。</p>",
    [{label:isSukuna?"祓う／封印する":"祓う（とどめを刺す）",cls:"red",fn:()=>{
-      pendingBossChoice=null;
+      pendingBossChoice=null;S.pendingBoss=null;
       S.storyFlags[sp.flag]=false;S.choices.push({chapter:QUESTS[S.questIdx].title,label:e.def.name+"を祓った",flag:sp.flag});
       S.bossKills++;S.stones+=20;closeModal();completeQuest();}},
     {label:sp.spareLabel,cls:"gold",fn:()=>{
-      pendingBossChoice=null;
+      pendingBossChoice=null;S.pendingBoss=null;
       S.storyFlags[sp.flag]=true;S.choices.push({chapter:QUESTS[S.questIdx].title,label:sp.spareLabel,flag:sp.flag});
       if(sp.spare)sp.spare();
       showModal(e.def.name,"<div class='storyText'>"+sp.spareText+"</div>",
-       [{label:"次へ ▶",cls:"red",fn:()=>{closeModal();completeQuest();}}]);}}]);
+       [{label:"次へ ▶",cls:"red",fn:()=>{closeModal();completeQuest();}}],true);}}],true);
   /* 他のモーダルに上書きされたら再表示する */
   setTimeout(()=>{if(pendingBossChoice===e&&!modalOpen)tryShow();},1400);};
  setTimeout(tryShow,650);}
+function recoverPendingBoss(){
+ /* 旧セーブ含め、ボス撃破後の選択待ちで詰まっていたら選択画面を出し直す */
+ const q=QUESTS[S.questIdx];
+ if(!q||q.type!=="boss")return false;
+ const type=S.pendingBoss||(S.bossDefeatedQuest===S.questIdx?q.boss:null);
+ if(!type||type!==q.boss||!SPAREABLE[type])return false;
+ if(enemies.some(e=>e.boss&&e.quest&&!e.dead))return false;
+ bossDefeatedChoice({type,def:ENEMY_TYPES[type]});
+ return true;}
 function completeQuest(){const q=QUESTS[S.questIdx];if(!q||storyTransition)return;
  storyTransition=true;
  const doneIdx=S.questIdx;
  S.money+=Math.round(q.reward.money*moneyMul());S.stones+=q.reward.stones;gainExp(q.reward.exp);
  toast("任務完了！<br><span style='font-size:.55em'>"+q.reward.money+"円／呪石"+q.reward.stones+"</span>",2600);
  addPhoneMsg("ijichi","任務「"+q.title+"」の完了を確認しました。報酬は振込済みです。お疲れ様でした。");
- sfx.quest();S.questIdx++;S.questProgress=0;S.bossDefeatedQuest=-1;
+ sfx.quest();S.questIdx++;S.questProgress=0;S.bossDefeatedQuest=-1;S.pendingBoss=null;
  enemies.forEach(e=>{if(e.quest)e.quest=false;});
  let unlockId=q.unlockAlly;
  if(unlockId==="todo"&&flag("noTodo"))unlockId=null;
@@ -1327,8 +1452,8 @@ function hurtPlayer(dmg,srcAngle){if(player.invuln>0||player.dodgeT>0)return;
  if(S.hp<=0){S.hp=0;playerDie();}
  updateHUD();}
 function playerDie(){S.deaths++;paused=true;
- showModal("戦闘不能","<p>呪霊の攻撃で倒れてしまった…。</p><p>補助監督に救出され、高専の医務室で目覚めた。所持金の一部（10%）を治療費として支払った。</p>",
-  [{label:"高専で目覚める",cls:"red",fn:()=>{S.money=Math.floor(S.money*0.9);S.hp=maxHp();S.ce=maxCe();S.domain=Math.floor(S.domain/2);
+ showModal("戦闘不能","<p>呪霊の攻撃で倒れてしまった…。</p><p>補助監督に救出され、高専の医務室で目覚めた。所持金の一部（15%）を治療費として支払った。</p>",
+  [{label:"高専で目覚める",cls:"red",fn:()=>{S.money=Math.floor(S.money*0.85);S.hp=maxHp();S.ce=maxCe();S.domain=Math.floor(S.domain/2);
     player.x=690;player.y=650;S.x=player.x;S.y=player.y;enemies=enemies.filter(e=>e.boss&&e.quest);
     closeModal();paused=false;ensureQuestEnemies();updateHUD();save();}}]);}
 
@@ -1566,9 +1691,10 @@ const TECH_SKILLS={
  projection:[{name:"投射呪法",sub:"禪院家の相伝術式",col:"#ffd76a",sfx:"frame"},
              {name:"フレーム拘束",sub:"投射呪法 1/24秒",col:"#ffe9a8",sfx:"frame"},
              {name:"投射連撃",sub:"投射呪法",col:"#ffd76a",sfx:"frame"}],
- none:[{name:"呪具・連撃",sub:"天与呪縛の体術",col:"#7dffc4",sfx:"punch"},
-       {name:"体術・崩し",sub:"天与呪縛の体術",col:"#9fe8a8",sfx:"punch"},
-       {name:"渾身の一撃",sub:"天与呪縛の体術",col:"#ffd76a",sfx:"explosion"}],
+ none:[{name:"游雲・連撃",sub:"天与呪縛／特級呪具・游雲",col:"#7dffc4",sfx:"staff"},
+       {name:"万里ノ鎖・捕縛",sub:"天与呪縛／無限に伸びる鎖",col:"#c9d2e8",sfx:"chain"},
+       {name:"釈魂刀・魂斬り",sub:"天与呪縛／魂を直接斬る",col:"#e58aff",sfx:"soul"},
+       {name:"超高速移動・背後斬",sub:"天与呪縛／呪力なき肉体の極み",col:"#ffd76a",sfx:"speed"}],
  basic:[{name:"呪力弾",sub:"呪力操作",col:"#6ac4ff",sfx:"shot"},
         {name:"逕庭拳",sub:"呪力の遅れ",col:"#ffb08a",sfx:"punch"},
         {name:"呪力強化",sub:"呪力操作",col:"#9be7ff",sfx:"buff"}],
@@ -1597,10 +1723,30 @@ const TECH_SKILLS={
         {name:"瓦落とし",sub:"十劃呪法",col:"#ffe9a8",sfx:"ratio"},
         {name:"残業",sub:"十劃呪法・時間外労働",col:"#ffb08a",sfx:"buff"}],
 };
+/* 原作で領域展開が確認されている術式だけ。ない術式には領域を付けない */
 const DOMAIN_NAMES={ao:"無量空処",aka:"無量空処",murasaki:"無量空処",shikigami:"嵌合暗翳庭",
- nail:"芻霊呪法・領域",speech:"呪言の領域",blood:"赤血の領域",projection:"投射の領域",
- basic:"生得領域",boogie:"不義遊戯の領域",construction:"構築の領域",crow:"黒鳥の領域",
- ice:"氷凝の領域",cursedSpirit:"呪霊操術の領域",copy:"真贋相愛",shrineTech:"伏魔御廚子",ratio:"十劃の領域"};
+ cursedSpirit:"胎蔵遍野",copy:"真贋相愛",shrineTech:"伏魔御廚子"};
+/* 領域がない術式の切り札：集中ゲージの奥義（領域展開ではない） */
+const ULTIMATE_MOVES={
+ nail:{name:"共鳴り・連鎖",sub:"芻霊呪法・奥義",col:"#e58aff",desc:"釘に宿した呪力を連鎖爆発させる"},
+ speech:{name:"呪言「潰れろ」最大出力",sub:"呪言・奥義（喉への反動あり）",col:"#2be58a",desc:"最大出力の呪言。喉への反動でHPを少し消費"},
+ blood:{name:"超新星・最大出力",sub:"赤血操術・奥義",col:"#ff2b4a",desc:"血を圧縮して全方位に爆発させる"},
+ projection:{name:"24フレーム連撃",sub:"投射呪法・奥義",col:"#ffd76a",desc:"1秒を24分割し、残像と共に斬り抜ける"},
+ basic:{name:"逕庭拳・連打",sub:"呪力操作・奥義",col:"#ffb08a",desc:"呪力の遅れを重ねる連打"},
+ boogie:{name:"不義遊戯・連鎖入れ替え",sub:"不義遊戯・奥義",col:"#7dffc4",desc:"拍手のたび敵同士を入れ替え、隙を突き続ける"},
+ construction:{name:"完全球体・最大出力",sub:"構築術式・奥義",col:"#ffe9a8",desc:"完全な球体を構築して叩きつける"},
+ crow:{name:"神風・群れ",sub:"黒鳥操術・奥義",col:"#c9d2e8",desc:"烏の群れに一斉特攻させる"},
+ ice:{name:"霜凪・最大出力",sub:"氷凝呪法・奥義",col:"#bfefff",desc:"一帯を凍てつかせる最大出力の冷気"},
+ ratio:{name:"瓦落とし・7:3連撃",sub:"十劃呪法・奥義",col:"#ffd76a",desc:"7:3の弱点を連続で正確に突く"},
+};
+const hasDomainTech=id=>!!DOMAIN_NAMES[id];
+const ultimateOf=id=>ULTIMATE_MOVES[id]||null;
+/* 仲間・敵の領域（原作で確認できる者だけ） */
+const ALLY_DOMAINS={fushiguro:"嵌合暗翳庭",okkotsu:"真贋相愛"};
+const ENEMY_DOMAINS={mahito:"自閉円頓裹",dagon:"蕩蘊平線",jogo:"蓋棺鉄囲山",sukuna:"伏魔御廚子"};
+/* 1〜4キー／タップで直接使う主要4技。技が4つ未満ならある分だけ */
+function mainSkills(id){const skills=TECH_SKILLS[id]||(TECHS[id]?[{name:TECHS[id].name,sub:"術式",col:TECHS[id].col,sfx:"shot"}]:[]);
+ return skills.slice(0,4);}
 function showSkill(name,sub,col){
  const b=$("skillBanner");if(!b)return;
  $("skillName").textContent=name;$("skillName").style.color=col||"#fff";
@@ -1633,6 +1779,10 @@ function skillSfx(kind){
   case "fire":beep(140,.6,"sawtooth",.08,260);break;
   case "ratio":beep(740,.15,"square",.05);beep(370,.2,"square",.05);break;
   case "barrier":beep(1046,.5,"sine",.05);beep(523,.6,"sine",.04);break;
+  case "staff":for(let i=0;i<3;i++)setTimeout(()=>{beep(240-i*35,.12,"square",.085,-120);beep(1180,.07,"triangle",.04,-500);},i*95);break;
+  case "chain":for(let i=0;i<6;i++)setTimeout(()=>beep(1500+i*90,.055,"square",.04,-650),i*48);setTimeout(()=>beep(180,.22,"sawtooth",.07,-90),300);break;
+  case "soul":beep(1900,.34,"sawtooth",.06,-1500);beep(523,.55,"sine",.06,523);beep(65,.5,"triangle",.08);break;
+  case "speed":beep(320,.34,"sawtooth",.06,1500);setTimeout(()=>beep(1800,.18,"sawtooth",.06,-1350),150);break;
   default:sfx.tech();}}
 function fireProj(x,y,a,spd,r,dmg,col,kind,extra){
  projectiles.push(Object.assign({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r,dmg,col,kind:kind||"shot",t:0,life:.95,friendly:true,
@@ -1761,7 +1911,7 @@ function executeSkill(id,idx,base,a){
    for(const e of enemies){if(!e.dead&&dist(player,e)<340){found++;e.slow=Math.max(e.slow,2.2);
      floater(e.x,e.y-e.r-18,"索敵","#c9d2e8",12);}}
    S.domain=clamp(S.domain+6+found*2,0,100);
-   floater(px,py-70,"索敵 "+found+"体・領域+","#c9d2e8",15);}
+   floater(px,py-70,"索敵 "+found+"体・ゲージ+","#c9d2e8",15);}
   break;
  case "ice":
   if(idx===0)aoeDamage(px,py,215,base,col,{freeze:1.8,slow:2.6});
@@ -1808,28 +1958,74 @@ function executeSkill(id,idx,base,a){
   else{player.atkBuffT=10;player.spdBuffT=6;
    burst(px,py-24,col,32,170,.7,5);floater(px,py-70,"残業手当・攻撃アップ","#ffd76a",15);}
   break;
- case "none": /* 天与呪縛: 呪力なしの体術・呪具 */
-  if(idx===0){player.atkAnim=0.22;
-   for(const e of enemies){if(e.dead||dist(player,e)>104+e.r)continue;
+ case "none": /* 天与呪縛専用4技：呪力なし、体術と呪具のみ */
+  player.atkAnim=0.26;
+  if(idx===0){ /* 游雲・連撃：三節棍の弧を3連 */
+   for(let i=0;i<3;i++){const ang=a+(i-1)*0.55;
+    slashFx(px+Math.cos(ang)*74,py+Math.sin(ang)*74-18,ang+Math.PI/2,i===1?"#ffffff":col,150);
+    burst(px+Math.cos(ang)*92,py+Math.sin(ang)*92-16,col,12,190,.4,4);}
+   ringFx(px,py,col,118);
+   for(const e of enemies){if(e.dead||dist(player,e)>122+e.r)continue;
     const ea=Math.atan2(e.y-py,e.x-px);
-    if(Math.abs(angDiff(ea,a))>1.3)continue;
-    damageEnemy(e,base*0.85,{col,kb:ea,kbPow:200});
-    if(!e.dead)setTimeout(()=>{if(!e.dead)damageEnemy(e,base*0.85,{col,kb:ea,kbPow:260});},120);}}
-  else if(idx===1){const sx=player.x,sy=player.y;
-   player.x+=Math.cos(a)*190;player.y+=Math.sin(a)*190;collideCircle(player,15);
-   player.invuln=Math.max(player.invuln,.4);
-   lineDamage(sx,sy,player.x,player.y,40,base,col,{stun:1.2});}
-  else{aoeDamage(px+Math.cos(a)*70,py+Math.sin(a)*70,120,base*1.7,col,{kbPow:420,stun:1});
-   shake=Math.max(shake,9);hitstop=Math.max(hitstop,0.08);}
+    if(Math.abs(angDiff(ea,a))>1.45)continue;
+    damageEnemy(e,base*0.72,{col,kb:ea,kbPow:210});
+    if(!e.dead)setTimeout(()=>{if(!e.dead)damageEnemy(e,base*0.72,{col:"#ffffff",kb:ea,kbPow:270});},105);
+    if(!e.dead)setTimeout(()=>{if(!e.dead)damageEnemy(e,base*0.9,{col,kb:ea,kbPow:380,stun:0.45});},215);}
+   shake=Math.max(shake,6);}
+  else if(idx===1){ /* 万里ノ鎖・捕縛：鎖で捕らえて引き寄せる */
+   const e=nearestEnemy(430);
+   if(e){const sx=player.x,sy=player.y-18;
+    for(let i=0;i<=14;i++){const t=i/14;
+     burst(sx+(e.x-sx)*t,sy+(e.y-16-sy)*t+Math.sin(t*Math.PI)*-24,"#c9d2e8",2,24,.34,3);}
+    ringFx(e.x,e.y,"#c9d2e8",92);ringFx(e.x,e.y,"#7dffc4",58);
+    floater(e.x,e.y-e.r-30,"捕縛","#c9d2e8",20);
+    damageEnemy(e,base*1.05,{col:"#c9d2e8",stun:1.7,slow:2.4});
+    if(!e.dead&&!e.boss){const pullA=Math.atan2(py-e.y,px-e.x);
+     e.x+=Math.cos(pullA)*Math.min(150,Math.max(0,dist(player,e)-96));
+     e.y+=Math.sin(pullA)*Math.min(150,Math.max(0,dist(player,e)-96));
+     collideCircle(e,e.r*0.8);}
+    shake=Math.max(shake,6);}
+   else{fireProj(px,py-24,a,760,9,base,col,"chain",{life:.55,pierce:true,stun:1.2});
+    toast("万里ノ鎖の届く敵がいない",850);}}
+  else if(idx===2){ /* 釈魂刀・魂斬り：魂へ直接届く一閃 */
+   const ex=px+Math.cos(a)*300,ey=py+Math.sin(a)*300;
+   for(let i=0;i<5;i++)slashFx(px+Math.cos(a)*(55+i*52),py+Math.sin(a)*(55+i*52)-18,a+Math.PI/2,i%2?"#ffffff":"#e58aff",190-i*14);
+   burst(px+Math.cos(a)*120,py+Math.sin(a)*120-20,"#e58aff",54,330,.65,5);
+   shockFx(px+Math.cos(a)*105,py+Math.sin(a)*105,"#e58aff",132);
+   const hit=lineDamage(px,py,ex,ey,48,base*1.85,"#e58aff",{stun:0.8,kbPow:330});
+   if(hit)floater(px+Math.cos(a)*130,py+Math.sin(a)*130-72,"魂を斬る","#e58aff",20);
+   fxFlash("#e58aff",0.3);slowmo=Math.max(slowmo,0.28);hitstop=Math.max(hitstop,0.1);shake=Math.max(shake,10);
+   if(navigator.vibrate)navigator.vibrate([35,25,60]);}
+  else{ /* 超高速移動・背後斬：残像を残して背後へ回り込む */
+   const sx=player.x,sy=player.y,target=nearestEnemy(430);
+   let tx=px+Math.cos(a)*235,ty=py+Math.sin(a)*235;
+   if(target){const ba=Math.atan2(target.y-py,target.x-px);
+    tx=target.x+Math.cos(ba)*(target.r+34);ty=target.y+Math.sin(ba)*(target.r+34);
+    player.face=ba+Math.PI;}
+   for(let i=0;i<=12;i++){const t=i/12;
+    burst(sx+(tx-sx)*t,sy+(ty-sy)*t-22,i%3?"#7dffc4":"#ffd76a",7,45,.42,5);
+    if(i%3===0)slashFx(sx+(tx-sx)*t,sy+(ty-sy)*t-22,a+Math.PI/2,"#ffd76a",112);}
+   player.x=tx;player.y=ty;collideCircle(player,15);
+   player.invuln=Math.max(player.invuln,.55);
+   ringFx(player.x,player.y,"#ffd76a",104);shockFx(player.x,player.y,"#7dffc4",128);
+   lineDamage(sx,sy,player.x,player.y,44,base*0.85,col,{slow:1.2});
+   if(target&&!target.dead){slashFx(target.x,target.y-18,player.face+Math.PI/2,"#ffffff",190);
+    damageEnemy(target,base*1.9,{crit:true,critText:"急所!",col:"#ffd76a",
+     kb:Math.atan2(target.y-sy,target.x-sx),kbPow:430,stun:0.9});}
+   else aoeDamage(player.x,player.y,118,base*1.35,col,{kbPow:380,stun:0.8});
+   fxFlash("#ffd76a",0.32);slowmo=Math.max(slowmo,0.34);hitstop=Math.max(hitstop,0.11);shake=Math.max(shake,11);
+   if(navigator.vibrate)navigator.vibrate([45,25,75]);}
   break;
  default:
   fireProj(px,py-24,a,t.spd||560,13,base,col,id,{});
  }
 }
-function doTechnique(){if(paused||modalOpen)return;
- const id=S.equipped[S.selTech];if(!id){toast("術式が装備されていない",1200);return;}
+function doTechnique(skillIndex){if(paused||modalOpen||phoneOpen)return;
+ const id=S.birthTech;if(!id||!TECHS[id]){toast("生得術式が設定されていない",1200);return;}
  if(hasBuff("heavenly")&&id!=="none"){toast("天与呪縛は術式を使えない。体術と呪具で戦え",1400);return;}
- const t=TECHS[id];
+ const t=TECHS[id],skills=mainSkills(id);
+ if(Number.isInteger(skillIndex)&&(skillIndex<0||skillIndex>=skills.length)){
+  toast("この術式に技"+(skillIndex+1)+"はない（技は"+skills.length+"つ）",1000);return;}
  if((player.techCd[id]||0)>0)return;
  const effCe=t.ce===0?0:Math.max(1,Math.round(t.ce*ceCostMul()));
  if(S.ce<effCe){toast("呪力不足",900);beep(160,.1,"square",.04);return;}
@@ -1844,14 +2040,14 @@ function doTechnique(){if(paused||modalOpen)return;
   if(e.learned[id]===4)floater(e.x,e.y-e.r-52,"同じ技に耐性が付いた…","#ff8a9a",15);}
  if(hasDebuff("binding")){const cost=Math.max(1,Math.round(maxHp()*0.03));S.hp=Math.max(1,S.hp-cost);
   floater(player.x,player.y-64,"縛り -"+cost,"#ff8a9a",13);}
- const skills=TECH_SKILLS[id]||[{name:t.name,sub:"術式",col:t.col,sfx:"shot"}];
- const idx=(player.skillIdx[id]||0)%skills.length;
- player.skillIdx[id]=idx+1;
+ let idx;
+ if(Number.isInteger(skillIndex)){idx=skillIndex;player.skillIdx[id]=idx+1;} /* 1〜4キー／技ボタン直接発動 */
+ else{idx=(player.skillIdx[id]||0)%skills.length;player.skillIdx[id]=idx+1;}
  const sk=skills[idx];
  showSkill(sk.name+(masteryTier(id)>=3?"・極":""),sk.sub,sk.col);skillSfx(sk.sfx);
  burst(player.x,player.y-26,sk.col,26,190,.5,5);
  ringFx(player.x,player.y,sk.col,78);
- if(t.rarity==="UR"||/最大出力|虚式|極ノ番|神武解|うずまき/.test(sk.name)){
+ if(t.rarity==="UR"||id==="none"&&idx>=2||/最大出力|虚式|極ノ番|神武解|うずまき|魂斬り|背後斬/.test(sk.name)){
   fxFlash(sk.col,0.36);slowmo=Math.max(slowmo,0.3);hitstop=Math.max(hitstop,0.09);
   shake=Math.max(shake,10);shockFx(player.x,player.y-20,sk.col,170);
   if(navigator.vibrate)navigator.vibrate([40,30,70]);}
@@ -1866,7 +2062,10 @@ function doTechnique(){if(paused||modalOpen)return;
    const comboNames={fushiguro:"連携・影縛りの玉犬",kugisaki:"連携・共鳴りの釘",itadori:"連携・逕庭の黒閃",
     nanami:"連携・7:3の連携",todo:"連携・不義遊戯の挟撃",okkotsu:"連携・里香との共闘",
     choso:"連携・穿血の援護",maki:"連携・呪具の挟撃"};
-   showSkill(comboNames[allyEnt.id]||"連携技",ALLIES[allyEnt.id].name+"との連携","#ffd76a");
+   const allyDom=ALLY_DOMAINS[allyEnt.id];
+   if(allyDom&&bondOf(allyEnt.id)>=5){domainFx.t=Math.max(domainFx.t,2.2);
+    showSkill("領域展開",allyDom+"（"+ALLIES[allyEnt.id].name+"）","#e58aff");sfx.domain();}
+   else showSkill(comboNames[allyEnt.id]||"連携技",ALLIES[allyEnt.id].name+"との連携","#ffd76a");
    slowmo=Math.max(slowmo,0.35);shake=Math.max(shake,9);fxFlash("#ffd76a",0.3);
    slashFx(target.x,target.y-16,rand(0,Math.PI*2),"#ffd76a",170);
    burst(target.x,target.y,ALLIES[allyEnt.id].col,60,340,.8,6);
@@ -1898,16 +2097,16 @@ function doHeal(){if(paused||modalOpen||player.healCd>0)return;
  if(hasBuff("heavenly")){doPotion();return;}
  if(hasDebuff("noReverse")){toast("反転術式が使えない（デバフ）",1200);return;}
  if(S.hp>=maxHp()){toast("HPは満タン",800);return;}
- const healCe=hasBuff("reverse")?10:16;
+ const healCe=hasBuff("reverse")?14:22;
  if(S.ce<healCe){toast("呪力不足（反転術式には"+healCe+"必要）",1100);return;}
- S.ce-=healCe;player.healCd=hasBuff("reverse")?0.7:1.2;
- const amt=maxHp()*(hasBuff("reverse")?0.42:0.24);S.hp=clamp(S.hp+amt,0,maxHp());
+ S.ce-=healCe;player.healCd=hasBuff("reverse")?1.4:2.2;
+ const amt=maxHp()*(hasBuff("reverse")?0.34:0.18);S.hp=clamp(S.hp+amt,0,maxHp());
  floater(player.x,player.y-56,"+"+Math.round(amt),"#7dffc4",18);
  burst(player.x,player.y-24,"#7dffc4",26,110,.7,4);ringFx(player.x,player.y,"#7dffc4",70);sfx.heal();updateHUD();}
 function doPotion(){if(paused||modalOpen)return;
  if(S.potions<=0){toast("回復薬がない",900);return;}
  if(S.hp>=maxHp()){toast("HPは満タン",800);return;}
- S.potions--;const amt=maxHp()*0.5;S.hp=clamp(S.hp+amt,0,maxHp());
+ S.potions--;const amt=maxHp()*0.38;S.hp=clamp(S.hp+amt,0,maxHp());
  floater(player.x,player.y-56,"薬 +"+Math.round(amt),"#7dffc4",17);sfx.heal();updateHUD();save();}
 function doDomain(){if(paused||modalOpen)return;
  if(hasBuff("heavenly")){
@@ -1920,12 +2119,18 @@ function doDomain(){if(paused||modalOpen)return;
     e.stun=Math.max(e.stun,e.boss?1.2:2.4);
     damageEnemy(e,dmg2*(e.boss?0.55:1),{crit:true,critText:"急所!",kb:Math.atan2(e.y-player.y,e.x-player.x),kbPow:340,col:"#7dffc4"});}}
   S.domain=0;
-  burst(player.x,player.y-30,"#7dffc4",100,420,1,7);shockFx(player.x,player.y,"#7dffc4",R2);
+  for(let i=0;i<8;i++){const ang=i*Math.PI/4+player.face;
+   slashFx(player.x+Math.cos(ang)*125,player.y+Math.sin(ang)*125-20,ang+Math.PI/2,i%2?"#ffffff":"#7dffc4",230);
+   burst(player.x+Math.cos(ang)*150,player.y+Math.sin(ang)*150-18,"#ffd76a",16,300,.7,5);}
+  floater(player.x,player.y-92,"急所を捉えた","#ffd76a",22);
+  burst(player.x,player.y-30,"#7dffc4",130,460,1,7);shockFx(player.x,player.y,"#7dffc4",R2);
+  ringFx(player.x,player.y,"#ffd76a",R2*1.18);
   updateHUD();save();return;}
+ const domName=DOMAIN_NAMES[S.birthTech];
+ if(!domName){doUltimate();return;} /* 領域がない術式は奥義 */
  if(!S.domainLearned){toast("領域展開はまだ習得していない<br><span style='font-size:.55em'>任務を進めると習得イベントが発生する</span>",1800);return;}
  if(S.domain<100){toast("領域ゲージ "+Math.floor(S.domain)+"%",900);return;}
  S.domain=0;domainFx.t=2.6;hitstop=Math.max(hitstop,0.22);slowmo=Math.max(slowmo,0.65);shake=Math.max(shake,18);fxFlash("#a02be5",0.55);
- const domName=DOMAIN_NAMES[S.birthTech]||"生得領域";
  showSkill("領域展開",domName,"#e58aff");
  toast("領域展開「"+domName+"」<br><span style='font-size:.5em'>必中必殺</span>",2000);sfx.domain();
  if(navigator.vibrate)navigator.vibrate([60,40,90]);
@@ -1935,6 +2140,31 @@ function doDomain(){if(paused||modalOpen)return;
    damageEnemy(e,dmg*(e.boss?0.55:1),{crit:true,critText:"必中!",kb:Math.atan2(e.y-player.y,e.x-player.x),kbPow:260,col:"#e58aff"});}}
  S.domain=0;
  burst(player.x,player.y-30,"#a02be5",120,440,1.1,7);burst(player.x,player.y-30,"#ffffff",40,320,.7,5);shockFx(player.x,player.y,"#e52bb0",R);ringFx(player.x,player.y,"#a02be5",R*1.25);
+ updateHUD();save();}
+function doUltimate(){ /* 領域がない術式の切り札。領域展開ではない */
+ const ult=ultimateOf(S.birthTech)||{name:"呪力最大出力",sub:"奥義",col:"#ffd76a"};
+ if(!S.domainLearned){toast("奥義はまだ習得していない<br><span style='font-size:.55em'>任務を進めると習得イベントが発生する</span>",1800);return;}
+ if(S.domain<100){toast("集中ゲージ "+Math.floor(S.domain)+"%",900);return;}
+ S.domain=0;hitstop=Math.max(hitstop,0.18);slowmo=Math.max(slowmo,0.5);shake=Math.max(shake,15);
+ fxFlash(ult.col,0.45);showSkill(ult.name,ult.sub,ult.col);
+ toast("奥義「"+ult.name+"」",1800);sfx.domain();
+ if(navigator.vibrate)navigator.vibrate([50,35,80]);
+ const R=320,dmg=playerAtk()*5.8*(hasBuff("domainTalent")?1.3:1)*(hasBinding("range")?1.35:1);
+ const status={nail:{stun:1.2},speech:{stun:2.2},blood:{burn:3},projection:{slow:1.5},
+  basic:{stun:0.8},boogie:{stun:1.6},construction:{stun:1.4},crow:{burn:2},
+  ice:{freeze:2.4,slow:3},ratio:{stun:1}}[S.birthTech]||{};
+ if(S.birthTech==="speech"){const cost=Math.round(maxHp()*0.05);S.hp=Math.max(1,S.hp-cost);
+  floater(player.x,player.y-80,"喉への反動 -"+cost,"#ff8a9a",14);}
+ dmgContext={element:TECH_ELEMENT[S.birthTech]||"ce",techId:S.birthTech};
+ for(const e of enemies){if(!e.dead&&dist(player,e)<R+e.r){
+   e.stun=Math.max(e.stun,(status.stun||0.6)*(e.boss?0.5:1));
+   if(S.birthTech==="boogie"&&!e.boss){const ox=e.x,oy=e.y;e.x=player.x+rand(-90,90);e.y=player.y+rand(-70,70);
+    ringFx(ox,oy,ult.col,60);ringFx(e.x,e.y,ult.col,60);}
+   damageEnemy(e,dmg*(e.boss?0.55:1),Object.assign({crit:true,critText:"奥義!",
+    kb:Math.atan2(e.y-player.y,e.x-player.x),kbPow:300,col:ult.col},status));}}
+ dmgContext={element:null,techId:null};
+ burst(player.x,player.y-30,ult.col,110,420,1,7);burst(player.x,player.y-30,"#ffffff",36,300,.7,5);
+ shockFx(player.x,player.y,ult.col,R);ringFx(player.x,player.y,ult.col,R*1.2);
  updateHUD();save();}
 /* ================= 更新 ================= */
 function update(dt){time+=dt;S.playSec+=dt;
@@ -1962,7 +2192,7 @@ function update(dt){time+=dt;S.playSec+=dt;
  player.atkCd-=dt;player.dodgeCd-=dt;player.invuln-=dt;player.flash-=dt;player.atkAnim-=dt;player.healCd-=dt;
  player.chainT-=dt;if(player.chainT<=0)player.chain=0;
  for(const k in player.techCd)player.techCd[k]-=dt;
- S.ce=clamp(S.ce+dt*(3.2+S.lv*0.12)*(hasBuff("sixEyes")?1.6:1)*(hasBuff("ceEfficiency")?1.25:1)*(hasBinding("conserve")?1.6:1),0,maxCe());
+ S.ce=clamp(S.ce+dt*(2.4+S.lv*0.10)*(hasBuff("sixEyes")?1.6:1)*(hasBuff("ceEfficiency")?1.25:1)*(hasBinding("conserve")?1.6:1),0,maxCe());
  if(hasDebuff("sukunaFinger")){player.surgeT-=dt;
   if(player.surgeT<=0){player.surgeT=rand(38,55);
    const dmg=Math.round(maxHp()*0.08);S.hp=Math.max(1,S.hp-dmg);
@@ -1992,7 +2222,7 @@ function update(dt){time+=dt;S.playSec+=dt;
      beep(200,.12,"sawtooth",.03,-80);}
     else if(d<e.r+62){hurtPlayer(e.atk,Math.atan2(player.y-e.y,player.x-e.x));}
     burst(e.x+Math.cos(Math.atan2(player.y-e.y,player.x-e.x))*e.r,e.y,"#c9b8ff",8,120,.3,3);
-    e.atkCd=e.boss?rand(.7,1.1):rand(1.0,1.7);}}
+    e.atkCd=e.boss?rand(.55,.9):rand(.8,1.35);}}
   else if(d<e.def.aggro||e.hp<e.maxhp){e.state="chase";
    const a=Math.atan2(player.y-e.y,player.x-e.x);
    const sp=e.def.spd*(e.slow>0?0.45:1)*(e.boss&&e.phase===3?1.3:1);
@@ -2012,7 +2242,7 @@ function update(dt){time+=dt;S.playSec+=dt;
     e.vy=td>10?Math.sin(ta)*sp*rush:0;
    }
    const atkRange=e.def.ranged?330:e.r+52;
-   if(d<atkRange&&e.atkCd<=0){e.windup=e.boss?0.42:0.5;e.state="windup";}}
+   if(d<atkRange&&e.atkCd<=0){e.windup=e.boss?0.38:0.45;e.state="windup";}}
   else{e.state="wander";e.wt-=dt;
    if(e.wt<=0){e.wt=rand(1.5,3.5);e.wx=e.x+rand(-220,220);e.wy=e.y+rand(-220,220);}
    const a=Math.atan2(e.wy-e.y,e.wx-e.x),dd=Math.hypot(e.wx-e.x,e.wy-e.y);
@@ -2023,7 +2253,7 @@ function update(dt){time+=dt;S.playSec+=dt;
   collideCircle(e,e.r*0.8);
   /* 術式・固有技 */
   if(e.skillCd<=0&&e.stun<=0&&d<(e.boss?640:330)){
-   e.skillCd=e.boss?(e.phase===3?2.6:e.phase===2?3.4:4.2):rand(3.5,6);
+   e.skillCd=e.boss?(e.phase===3?2.2:e.phase===2?2.9:3.6):rand(3.0,5.2);
    enemySkill(e);}
   /* ボス行動 */
   if(e.boss){const ratio=e.hp/e.maxhp;
@@ -2031,7 +2261,7 @@ function update(dt){time+=dt;S.playSec+=dt;
    if(newPhase>e.phase){e.phase=newPhase;shake=Math.max(shake,11);
     toast(e.def.name+" が激昂した！",1700);burst(e.x,e.y,e.def.eye,80,380,1,7);shockFx(e.x,e.y,"#ff2b4a",250);fxFlash("#ff2038",0.4);slowmo=Math.max(slowmo,0.3);showSkill("激昂",e.def.name,"#ff2b4a");sfx.domain();}
    e.hazardCd-=dt;
-   if(e.hazardCd<=0&&d<560){e.hazardCd=e.phase===3?2.2:3.4;
+   if(e.hazardCd<=0&&d<560){e.hazardCd=e.phase===3?1.9:2.9;
     const n=e.phase===3?4:e.phase===2?3:2;
     for(let i=0;i<n;i++)hazards.push({x:player.x+rand(-190,190),y:player.y+rand(-150,150),r:rand(62,92),t:0,warn:1.05,dmg:e.atk*1.25,col:e.def.eye});
     beep(120,.3,"sawtooth",.05,60);}
@@ -2111,7 +2341,7 @@ function update(dt){time+=dt;S.playSec+=dt;
  /* 探索：隠し呪物の取得 */
  for(const rl of RELICS){if(!(S.relics||{})[rl.id]&&Math.hypot(rl.x-player.x,rl.y-player.y)<36){
   S.relics[rl.id]=true;S.stones+=40;gainExp(90);
-  showSkill("隠し呪物",rl.name,"#e58aff");fxFlash("#e58aff",0.35);sfx.gacha();
+  showSkill("隠し呪物",rl.name,"#e58aff");fxFlash("#e58aff",0.35);sfx.fanfare();
   toast("隠し呪物を入手「"+rl.name+"」<br><span style='font-size:.55em'>呪石+40（"+Object.keys(S.relics).length+"/"+RELICS.length+"）</span>",3200);
   burst(rl.x,rl.y-14,"#e58aff",60,280,.9,6);checkAchievements();save();}}
  /* 探索：残穢を辿る調査 */
@@ -2129,6 +2359,7 @@ function update(dt){time+=dt;S.playSec+=dt;
  exploreTimer-=dt;
  if(exploreTimer<=0){exploreTimer=1.2;
   const z=zoneAt(player.x,player.y);
+  if(z)phoneJobVisit(z.id);
   if(z&&z.id!==lastZoneId){lastZoneId=z.id;
    if(!(S.visitedZones||{})[z.id]){S.visitedZones[z.id]=true;
     toast("新エリア発見「"+z.name+"」<br><span style='font-size:.55em'>スマホの地図から移動できるようになった</span>",2600);
@@ -2139,7 +2370,7 @@ function update(dt){time+=dt;S.playSec+=dt;
     S.zoneEvents[z.id]=S.playSec;
     const ev={
      forest:()=>{S.hp=clamp(S.hp+maxHp()*0.25,0,maxHp());toast("鎮守の森の清浄な呪力に癒された（HP回復）",2400);burst(player.x,player.y-24,"#7dffc4",36,140,.8,5);},
-     shrine:()=>{S.domain=clamp(S.domain+25,0,100);toast("火山神社の結界が呪力を高める（領域ゲージ+25%）",2400);},
+     shrine:()=>{S.domain=clamp(S.domain+25,0,100);toast("火山神社の結界が呪力を高める（切り札ゲージ+25%）",2400);},
      river:()=>{S.stones+=12;toast("河川敷で呪石を拾った（+12）",2000);},
      station:()=>{S.ce=maxCe();toast("駅前の人混みで呪力が満ちる（呪力全回復）",2200);},
      hospital:()=>{S.potions++;toast("病院で回復薬を譲ってもらった（+1）",2200);},
@@ -2150,27 +2381,40 @@ function update(dt){time+=dt;S.playSec+=dt;
      shibuya:()=>{S.stones+=18;toast("渋谷の人混みで呪石を拾った（+18）",2200);},
      port:()=>{S.money+=900;toast("港で荷役を手伝い報酬を得た（+900円）",2200);},
      housing:()=>{S.hp=clamp(S.hp+maxHp()*0.18,0,maxHp());toast("住宅街の祠で一息ついた（HP回復）",2200);},
-     amusement:()=>{S.domain=clamp(S.domain+20,0,100);toast("遊園地跡の呪力が渦巻く（領域ゲージ+20%）",2200);},
+     amusement:()=>{S.domain=clamp(S.domain+20,0,100);toast("遊園地跡の呪力が渦巻く（切り札ゲージ+20%）",2200);},
      underground:()=>{S.ce=maxCe();toast("地下街の濃い呪力で満たされた（呪力全回復）",2200);},
      factory:()=>{gainExp(90);toast("工場跡で古い術式図面を見つけた（EXP+90）",2200);},
      mountain:()=>{S.hp=maxHp();toast("霊峰の清浄な空気で全回復した",2400);},
      highschool:()=>{gainExp(80);toast("高校生たちに稽古をつけた（EXP+80）",2200);},
      park:()=>{S.potions++;toast("公園のベンチで回復薬を見つけた（+1）",2200);},
-     cemetery:()=>{S.domain=clamp(S.domain+30,0,100);toast("霊園の死の気配が領域を研ぎ澄ます（+30%）",2400);},
+     cemetery:()=>{S.domain=clamp(S.domain+30,0,100);toast("霊園の死の気配が切り札を研ぎ澄ます（+30%）",2400);},
      warehouse:()=>{S.money+=1100;toast("倉庫街で呪物の搬送を手伝った（+1100円）",2200);},
     }[z.id];
     if(ev){ev();updateHUD();save();}}}
-  /* 領域展開の習得イベント */
+  /* 切り札の習得イベント：領域がある術式は領域展開、ない術式は奥義 */
   if(!S.domainLearned&&!hasBuff("heavenly")&&(S.questIdx>=5||S.lv>=7)&&!modalOpen
      &&!enemies.some(e=>!e.dead&&dist(player,e)<280)){
    S.domainLearned=true;S.domain=100;save();
-   showStory("領域展開・習得",[
-    {who:"五条悟",text:"君の呪力が、結界を形作り始めてる。…来たね、領域展開の感覚が。"},
-    {who:"五条悟",text:"生得領域を具現化すれば、術式は必中になる。ゲージが満ちたら、遠慮なくぶちかましな。"},
-    {who:"？？？",text:"領域展開を習得した！ ゲージ100%でRキー／領域ボタン。"}],()=>updateHUD());}}
+   if(hasDomainTech(S.birthTech)){
+    showStory("領域展開・習得",[
+     {who:"五条悟",text:"君の呪力が、結界を形作り始めてる。…来たね、領域展開の感覚が。"},
+     {who:"五条悟",text:"生得領域を具現化すれば、術式は必中になる。ゲージが満ちたら、遠慮なくぶちかましな。"},
+     {who:"？？？",text:"領域展開「"+DOMAIN_NAMES[S.birthTech]+"」を習得した！ ゲージ100%でRキー／領域ボタン。"}],()=>updateHUD());
+   }else{
+    const ult=ultimateOf(S.birthTech);
+    showStory("奥義・習得",[
+     {who:"五条悟",text:"君の術式に領域展開はない。…でも、それで終わりじゃない。集中を一点に束ねる感覚、掴めてきたでしょ。"},
+     {who:"五条悟",text:"領域がなくても、奥義を磨けば特級にだって届く。ゲージが満ちたら、遠慮なくぶちかましな。"},
+     {who:"？？？",text:"奥義「"+(ult?ult.name:"呪力最大出力")+"」を習得した！ 集中ゲージ100%でRキー／奥義ボタン。"}],()=>updateHUD());
+   }}}
+ if(killStreakT>0){killStreakT-=dt;if(killStreakT<=0)killStreak=0;}
  tickSystems(dt);
  spawnTimer-=dt;if(spawnTimer<=0){spawnTimer=1.6;spawnAmbient();}
- questCheckTimer-=dt;if(questCheckTimer<=0){questCheckTimer=2.5;ensureQuestEnemies();}
+ questCheckTimer-=dt;if(questCheckTimer<=0){questCheckTimer=2.5;ensureQuestEnemies();ensureJobEnemies();}
+ /* 進行停止の自己回復：遷移中なのにモーダルが無い状態が続いたら解除する */
+ if(storyTransition&&!modalOpen){transitionIdle=(transitionIdle||0)+dt;
+  if(transitionIdle>2.5){storyTransition=false;transitionIdle=0;ensureQuestEnemies();}}
+ else transitionIdle=0;
  saveTimer-=dt;if(saveTimer<=0){saveTimer=6;save();}
  shake*=Math.pow(0.0001,dt);if(shake<0.05)shake=0;
  updateHUDLight();updateInteract();
@@ -2483,6 +2727,22 @@ function draw(){
   ctx.font="900 17px sans-serif";ctx.textAlign="center";ctx.fillStyle="#000";ctx.fillText("!",x,y+15);
   ctx.strokeStyle="rgba(255,215,106,.55)";ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(qp.x-cam.x,qp.y-cam.y,44+Math.sin(time*4)*7,0,Math.PI*2);ctx.stroke();}
+ /* 画面外の目的地への方向矢印（任務・仕事） */
+ const edgeMark=(tx,ty,col,mark)=>{
+  const sx2=tx-cam.x,sy2=ty-cam.y;
+  if(sx2>30&&sx2<VW-30&&sy2>30&&sy2<VH-30)return;
+  const cx=VW/2,cy=VH/2,a=Math.atan2(sy2-cy,sx2-cx);
+  const ex=clamp(sx2,44,VW-44),ey=clamp(sy2,64,VH-64);
+  const distM=Math.round(Math.hypot(tx-player.x,ty-player.y)/10);
+  ctx.save();ctx.translate(ex,ey);ctx.rotate(a);
+  ctx.fillStyle=col;ctx.strokeStyle="#000";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-8,-11);ctx.lineTo(-8,11);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.restore();
+  ctx.font="900 13px sans-serif";ctx.textAlign="center";
+  ctx.fillStyle="#000";ctx.fillText(mark+" 約"+distM+"m",ex+1,ey+29);
+  ctx.fillStyle=col;ctx.fillText(mark+" 約"+distM+"m",ex,ey+28);};
+ if(qp)edgeMark(qp.x,qp.y,"#ffd76a","任務");
+ if(phoneMarker)edgeMark(phoneMarker.x,phoneMarker.y,"#6ac4ff","目的地");
  /* Yソート描画リスト */
  const drawables=[];
  const inView=(x,y,m)=>x>cam.x-m&&x<cam.x+VW+m&&y>cam.y-m&&y<cam.y+VH+m;
@@ -2690,14 +2950,18 @@ function drawMinimap(){
  mmx.fillStyle="#9be7ff";
  for(const n of NPCS)mmx.fillRect(n.x*sx-1.5,n.y*sy-1.5,3,3);
  const qp=questTargetPos();
- if(qp){mmx.fillStyle="#ffd76a";mmx.font="900 11px sans-serif";mmx.textAlign="center";
+ if(qp){mmx.strokeStyle="#ffd76a";mmx.lineWidth=2;
+  mmx.beginPath();mmx.arc(qp.x*sx,qp.y*sy,7+Math.sin(time*5)*2,0,Math.PI*2);mmx.stroke();
+  mmx.fillStyle="#ffd76a";mmx.font="900 12px sans-serif";mmx.textAlign="center";
   mmx.fillText("!",qp.x*sx,qp.y*sy+4);}
  if(phoneMarker){mmx.fillStyle="#6ac4ff";mmx.beginPath();
   mmx.arc(phoneMarker.x*sx,phoneMarker.y*sy,4,0,Math.PI*2);mmx.fill();}
  if(miniGame){mmx.fillStyle="#ffd76a";
   for(const st of miniGame.stones)if(!st.got)mmx.fillRect(st.x*sx-2,st.y*sy-2,4,4);}
  mmx.fillStyle="#fff";mmx.strokeStyle="#2b8fe5";mmx.lineWidth=2;
- mmx.beginPath();mmx.arc(player.x*sx,player.y*sy,4,0,Math.PI*2);mmx.fill();mmx.stroke();
+ mmx.beginPath();mmx.arc(player.x*sx,player.y*sy,4.5,0,Math.PI*2);mmx.fill();mmx.stroke();
+ mmx.strokeStyle="#fff";mmx.beginPath();mmx.moveTo(player.x*sx,player.y*sy);
+ mmx.lineTo(player.x*sx+Math.cos(player.face)*10,player.y*sy+Math.sin(player.face)*10);mmx.stroke();
  mmx.strokeStyle="rgba(255,255,255,.35)";mmx.lineWidth=1;
  mmx.strokeRect(cam.x*sx,cam.y*sy,VW*sx,VH*sy);
 }
@@ -2712,21 +2976,32 @@ function updateHUD(){
  $("ceFill").style.width=(maxCe()?clamp(S.ce/maxCe()*100,0,100):0)+"%";
  $("ceText").textContent=hasBuff("heavenly")?"呪力なし（天与呪縛）":"呪力 "+Math.floor(S.ce)+" / "+maxCe();
  $("domFill").style.width=clamp(S.domain,0,100)+"%";
- $("domText").textContent=hasBuff("heavenly")?(S.domain>=100?"瞬殺 可能！":"集中 "+Math.floor(S.domain)+"%"):(S.domain>=100?"領域展開 可能！":"領域 "+Math.floor(S.domain)+"%");
+ $("domText").textContent=hasBuff("heavenly")?(S.domain>=100?"瞬殺 可能！":"集中 "+Math.floor(S.domain)+"%"):hasDomainTech(S.birthTech)?(S.domain>=100?"領域展開 可能！":"領域 "+Math.floor(S.domain)+"%"):(S.domain>=100?"奥義 可能！":"集中 "+Math.floor(S.domain)+"%");
  $("btnDom").classList.toggle("ready",S.domain>=100);
- $("btnDom").innerHTML=hasBuff("heavenly")?"瞬殺<small>体術</small>":"領域<small>展開</small>";
+ $("btnDom").innerHTML=hasBuff("heavenly")?"瞬殺<small>体術</small>":hasDomainTech(S.birthTech)?"領域<small>展開</small>":"奥義<small>解放</small>";
  $("btnTech").textContent=hasBuff("heavenly")?"体術":"術式";
  $("btnHeal").innerHTML=hasBuff("heavenly")?"薬<small>回復</small>":"反転<small>回復</small>";
  const tb=$("techBar");tb.innerHTML="";
- S.equipped.forEach((id,i)=>{const d=document.createElement("div");
-  d.className="techSlot"+(i===S.selTech?" sel":"");
-  if(id){const t=TECHS[id];d.innerHTML="<b style='color:"+t.col+"'>"+t.name+"</b><small>"+(t.ce?"呪力"+t.ce:"呪力不要")+"・"+(i+1)+"</small><i class='cd'></i>";}
-  else d.innerHTML="<b>――</b><small>空き枠</small>";
-  d.onclick=()=>{S.selTech=i;updateHUD();};
-  tb.appendChild(d);});
+ {const d=document.createElement("div");d.className="techSlot sel";
+  const t=TECHS[S.birthTech];
+  d.innerHTML="<b style='color:"+t.col+"'>"+(hasBuff("heavenly")?"体術・呪具（天与呪縛）":"生得術式："+t.name)+"</b><small>"
+   +(t.ce?"呪力"+t.ce+"・":"")+"生涯固定／技は1〜4で発動</small><i class='cd'></i>";
+  tb.appendChild(d);}
+ /* 主要4技：数字キー表示＋スマホでもタップで直接発動 */
+ const sb=$("skillBar");sb.innerHTML="";
+ const curId=S.birthTech,curSkills=curId?mainSkills(curId):[];
+ const kb2=S.keybinds||DEFAULT_KEYBINDS;
+ for(let i=0;i<4;i++){const b=document.createElement("button");b.type="button";
+  b.className="skillSlot";b.disabled=!curSkills[i];
+  b.innerHTML="<span class='key'>"+keyLabel(kb2["skill"+(i+1)])+"</span><b style='color:"
+   +(curSkills[i]?curSkills[i].col:"#778")+"'>"+(curSkills[i]?curSkills[i].name:"――")+"</b><i class='cd'></i>";
+  b.title=curSkills[i]?(keyLabel(kb2["skill"+(i+1)])+"キー／タップで「"+curSkills[i].name+"」を発動"):"技なし";
+  b.addEventListener("pointerdown",e=>{e.preventDefault();b.blur();doTechnique(i);});
+  sb.appendChild(b);}
  const q=QUESTS[S.questIdx];
  if(q){$("questTitle").textContent=q.title;
-  $("questText").textContent=q.text+(q.type==="kill"?"（"+S.questProgress+"/"+q.count+"）":"");}
+  $("questText").textContent=q.text+(q.type==="kill"?"（"+S.questProgress+"/"+q.count+"）":"")
+   +"　推奨Lv."+Math.max(1,S.questIdx*2-1)+(S.lv<Math.max(1,S.questIdx*2-1)?"（仕事で鍛えよう）":"");}
  else{$("questTitle").textContent="自由巡回";$("questText").textContent="東京の平和を守り続けよう";}
  $("soundBtn").textContent=S.sound?"♪ ON":"♪ OFF";
  updateHelpLine();updatePhoneBadge();
@@ -2739,19 +3014,24 @@ function updateHUDLight(){hudTick++;
   $("ceFill").style.width=(maxCe()?clamp(S.ce/maxCe()*100,0,100):0)+"%";
   $("ceText").textContent=hasBuff("heavenly")?"呪力なし（天与呪縛）":"呪力 "+Math.floor(S.ce)+" / "+maxCe();
   $("domFill").style.width=clamp(S.domain,0,100)+"%";
-  $("domText").textContent=hasBuff("heavenly")?(S.domain>=100?"瞬殺 可能！":"集中 "+Math.floor(S.domain)+"%"):(S.domain>=100?"領域展開 可能！":"領域 "+Math.floor(S.domain)+"%");
+  $("domText").textContent=hasBuff("heavenly")?(S.domain>=100?"瞬殺 可能！":"集中 "+Math.floor(S.domain)+"%"):hasDomainTech(S.birthTech)?(S.domain>=100?"領域展開 可能！":"領域 "+Math.floor(S.domain)+"%"):(S.domain>=100?"奥義 可能！":"集中 "+Math.floor(S.domain)+"%");
   $("btnDom").classList.toggle("ready",S.domain>=100);
   const slots=$("techBar").children;
-  S.equipped.forEach((id,i)=>{if(!id||!slots[i])return;
-   const cd=slots[i].querySelector(".cd");
-   if(cd)cd.style.width=clamp((player.techCd[id]||0)/TECHS[id].cd*100,0,100)+"%";});
+  if(slots[0]){const cd=slots[0].querySelector(".cd");
+   if(cd)cd.style.width=clamp((player.techCd[S.birthTech]||0)/TECHS[S.birthTech].cd*100,0,100)+"%";}
+  const curId=S.birthTech,skillSlots=$("skillBar").children;
+  for(let i=0;i<skillSlots.length;i++){const cd=skillSlots[i].querySelector(".cd");
+   if(cd)cd.style.width=curId?clamp((player.techCd[curId]||0)/TECHS[curId].cd*100,0,100)+"%":"0%";}
   const qp=questTargetPos();
-  if(qp){const d=Math.round(Math.hypot(qp.x-player.x,qp.y-player.y)/10);
-   const a=Math.atan2(qp.y-player.y,qp.x-player.x);
-   const arrows=["→","↘","↓","↙","←","↖","↑","↗"];
-   const ai=((Math.round(a/(Math.PI/4))%8)+8)%8;
-   $("questDist").textContent=d>4?arrows[ai]+" あと約"+d+"m":"目的地に到着";}
-  else $("questDist").textContent="";
+  {let txt="";
+   if(qp){const d=Math.round(Math.hypot(qp.x-player.x,qp.y-player.y)/10);
+    txt="任務："+(qp.label||"目的地")+" "+dirArrow(qp.x-player.x,qp.y-player.y)+(d>4?" 約"+d+"m":" 到着");}
+   const j=S.phoneJob;
+   if(j&&j.status==="active"){const z=zoneById(j.zone);
+    if(z){const jx=z.x+z.w/2,jy=z.y+z.h/2;
+     const d=Math.round(Math.hypot(jx-player.x,jy-player.y)/10);
+     txt+=(txt?"　":"")+"仕事："+z.name+" "+dirArrow(jx-player.x,jy-player.y)+" 約"+d+"m";}}
+   $("questDist").textContent=txt;}
   const boss=enemies.find(e=>e.boss&&!e.dead&&dist(player,e)<760);
   if(boss){$("bossBar").style.display="block";$("bossName").textContent=boss.def.name;
    $("bossFill").style.width=clamp(boss.hp/boss.maxhp*100,0,100)+"%";
@@ -2765,8 +3045,8 @@ function updateInteract(){const n=nearNPC();const el=$("interact");
  if(n&&!modalOpen){el.style.display="block";
   el.innerHTML="<b>"+(document.body.classList.contains("touch")?"タップ":"E")+"</b> "+n.name+" と話す";}
  else el.style.display="none";}
-function showModal(title,html,buttons){
- modalOpen=true;clearKeys();$("modal").style.display="flex";
+function showModal(title,html,buttons,locked){
+ modalOpen=true;modalLocked=!!locked;clearKeys();$("modal").style.display="flex";
  $("modalTitle").textContent=title;
  const body=$("modalBody");body.innerHTML=html;
  (buttons||[{label:"閉じる",fn:closeModal}]).forEach(b=>{
@@ -2774,7 +3054,7 @@ function showModal(title,html,buttons){
   btn.innerHTML=b.label;btn.disabled=!!b.disabled;
   btn.onclick=e=>{e.currentTarget.blur();b.fn();};body.appendChild(btn);});
 }
-function closeModal(){modalOpen=false;$("modal").style.display="none";clearKeys();}
+function closeModal(){modalOpen=false;modalLocked=false;$("modal").style.display="none";clearKeys();}
 function talkNPC(n){
  const q=QUESTS[S.questIdx];
  const bondKey="talkBond:"+n.id+":"+S.questIdx;
@@ -2791,13 +3071,15 @@ function talkNPC(n){
  if(n.heal)btns.push({label:"反転術式で治療してもらう（無料・全回復）",cls:"red",fn:()=>{
    S.hp=maxHp();S.ce=maxCe();sfx.heal();burst(player.x,player.y-24,"#7dffc4",30,120,.8,4);
    closeModal();updateHUD();save();toast("全回復した",1200);}});
- if(n.shop)btns.push({label:"買い物・強化・ガチャ",cls:"gold",fn:()=>openMenu("shop")});
+ if(n.shop)btns.push({label:"買い物・強化",cls:"gold",fn:()=>openMenu("shop")});
  if(ALLIES[n.id]&&(S.alliesUnlocked||[]).includes(n.id)&&S.ally!==n.id)
   btns.push({label:ALLIES[n.id].name+"に同行してもらう",cls:"gold",fn:()=>{
    S.ally=n.id;spawnAlly();closeModal();if(isQuest)completeQuest();updateHUD();save();
    toast(ALLIES[n.id].name+" が同行する",1500);}});
  if(sqAvail&&!isQuest)btns.push({label:"サブクエストを受ける「"+sqAvail.title+"」",cls:"gold",fn:()=>{
    S.subActive=sqAvail.id;S.subProgress=0;closeModal();save();
+   if(sqAvail.zone){const z=zoneById(sqAvail.zone);if(z)phoneMarker={x:z.x+z.w/2,y:z.y+z.h/2,label:z.name};}
+   ensureJobEnemies();
    toast("サブクエスト受注「"+sqAvail.title+"」<br><span style='font-size:.55em'>"+sqAvail.text+"</span>",3000);}});
  if(ALLIES[n.id]&&ALLY_STORIES[n.id]&&bondOf(n.id)>=3&&!(S.allyStories||{})[n.id]
     &&(S.alliesUnlocked||[]).includes(n.id)&&!isQuest)
@@ -2808,6 +3090,8 @@ function talkNPC(n){
      .concat([{who:"？？？",text:"絆が深まった。呪石+40。連携技がさらに強くなる。"}]),
     ()=>updateHUD());}});
  btns.push({label:"閉じる",fn:()=>{closeModal();if(isQuest)completeQuest();}});
+ if(isQuest){ /* どのボタンを押しても任務報告が完了する（買い物等で進まない問題の防止） */
+  for(const b of btns){const orig=b.fn;b.fn=()=>{orig();if(QUESTS[S.questIdx]===q&&!storyTransition)completeQuest();};}}
  showModal(n.name,html,btns);
 }
 /* ================= 原作キャラの生活・移動 ================= */
@@ -2928,8 +3212,8 @@ function acceptPhoneJob(id){
  const z=zoneById(job.zone);
  if(z)phoneMarker={x:z.x+z.w/2,y:z.y+z.h/2,label:z.name};
  addPhoneMsg(job.from,"受注ありがとうございます。「"+job.title+"」よろしくお願いします。");
- toast("仕事を受注「"+job.title+"」<br><span style='font-size:.55em'>"+job.text+"</span>",3000);
- sfx.quest();save();
+ toast("仕事を受注「"+job.title+"」<br><span style='font-size:.55em'>目的地："+(z?z.name:job.zone)+"（マーカーと矢印を辿ろう）</span>",3400);
+ sfx.quest();save();ensureJobEnemies();
  if(job.type==="visit"){const cz=zoneAt(player.x,player.y);if(cz&&cz.id===job.zone)completePhoneJob();}
  return true;}
 function completePhoneJob(){
@@ -2941,8 +3225,6 @@ function completePhoneJob(){
  updatePhoneBadge();save();}
 function phoneJobKill(e){
  const j=S.phoneJob;if(!j||j.status!=="active"||j.type!=="kill")return;
- const z=zoneAt(e.x,e.y);
- if(!z||z.id!==j.zone)return;
  if(j.etype&&e.type!==j.etype)return;
  j.progress++;
  if(j.progress>=j.count)completePhoneJob();
@@ -3076,7 +3358,7 @@ function randomEvent(){
  else showModal("ランダムイベント",
   "<p>呪力を持った黒猫がついてくる。餌をあげるか？（300円）</p>",
   [{label:"餌をあげる",cls:"gold",disabled:S.money<300,fn:()=>{closeModal();S.money-=300;
-     S.domain=clamp(S.domain+40,0,100);toast("猫が懐いた。領域ゲージ+40%",2400);updateHUD();save();}},
+     S.domain=clamp(S.domain+40,0,100);toast("猫が懐いた。切り札ゲージ+40%",2400);updateHUD();save();}},
    {label:"見送る",fn:closeModal}]);}
 function tickSystems(dt){
  updateNPCs(dt);tickMiniGame(dt);
@@ -3093,7 +3375,7 @@ function tickSystems(dt){
 function phoneClockText(){
  const d=new Date();
  return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
-function openPhone(app){
+function openPhone(app){if(modalLocked)return;
  if(!started)return;
  phoneOpen=true;clearKeys();
  $("phoneOverlay").style.display="flex";
@@ -3260,11 +3542,79 @@ function renderPhone(app){
  if(menuBtn)menuBtn.onclick=()=>{closePhone();openMenu();};
  updatePhoneBadge();}
 
+/* ---- 全体マップ ---- */
+let mapOpen=false;
+function destInfo(){
+ const list=[];
+ const qp=questTargetPos();const q=QUESTS[S.questIdx];
+ if(q&&qp)list.push({kind:"quest",label:"任務「"+q.title+"」",sub:q.text,x:qp.x,y:qp.y,col:"#ffd76a",mark:"!"});
+ const j=S.phoneJob;
+ if(j&&j.status==="active"){const z=zoneById(j.zone);
+  if(z)list.push({kind:"job",label:"仕事「"+j.title+"」",sub:j.text+"（"+j.progress+"/"+j.count+"）",
+   x:z.x+z.w/2,y:z.y+z.h/2,col:"#6ac4ff",mark:"仕"});}
+ if(S.subActive){const sq=SUBQUESTS.find(x=>x.id===S.subActive);
+  if(sq){const z=sq.zone?zoneById(sq.zone):null;
+   const g=NPCS.find(n=>n.id===sq.giver);
+   list.push({kind:"sub",label:"サブクエスト「"+sq.title+"」",sub:sq.text+"（"+S.subProgress+"/"+sq.count+"）",
+    x:z?z.x+z.w/2:(g?g.x:player.x),y:z?z.y+z.h/2:(g?g.y:player.y),col:"#7dffc4",mark:"副"});}}
+ return list;}
+function dirArrow(dx,dy){const a=Math.atan2(dy,dx);
+ const arrows=["→","↘","↓","↙","←","↖","↑","↗"];
+ return arrows[((Math.round(a/(Math.PI/4))%8)+8)%8];}
+function openFullMap(){
+ if(modalLocked||!started)return;
+ if(phoneOpen)closePhone();
+ mapOpen=true;
+ const dests=destInfo();
+ const destHtml=dests.length?dests.map(d=>{
+   const distM=Math.round(Math.hypot(d.x-player.x,d.y-player.y)/10);
+   return "<div class='card' style='margin:5px 0'><b style='color:"+d.col+"'>"+d.mark+" "+d.label+"</b>"
+    +"<br><small>"+d.sub+"<br>目的地まで "+dirArrow(d.x-player.x,d.y-player.y)+" 約"+distM+"m</small></div>";}).join("")
+  :"<p>進行中の依頼はない。スマホの「仕事」から受注できる。</p>";
+ const html="<canvas id='fullMapCv' width='760' height='570' style='width:100%;height:auto;border:2px solid #39406e;background:#0b0e1a;touch-action:manipulation'></canvas>"
+  +"<p style='color:#aeb8e8;font-size:12px;margin:6px 0'>白い点＝現在地／<span style='color:#ffd76a'>！＝任務</span>／<span style='color:#6ac4ff'>仕＝仕事</span>／<span style='color:#7dffc4'>副＝サブクエスト</span>／水色の点＝原作キャラ。エリアをタップすると目的地マーカーを置ける。</p>"
+  +destHtml;
+ showModal("🗺️ 全体マップ",html,[{label:"閉じる",cls:"gold",fn:()=>{mapOpen=false;closeModal();}}]);
+ const cv2=$("fullMapCv");if(!cv2)return;
+ const c=cv2.getContext("2d"),sx=cv2.width/WORLD.w,sy=cv2.height/WORLD.h;
+ c.fillStyle="#0b0e1a";c.fillRect(0,0,cv2.width,cv2.height);
+ for(const z of ZONES){c.fillStyle=z.ground;c.globalAlpha=.85;
+  c.fillRect(z.x*sx,z.y*sy,z.w*sx,z.h*sy);c.globalAlpha=1;
+  c.strokeStyle="rgba(255,255,255,.25)";c.strokeRect(z.x*sx,z.y*sy,z.w*sx,z.h*sy);
+  c.fillStyle=z.label;c.font="900 13px sans-serif";c.textAlign="center";
+  c.fillText(z.name,(z.x+z.w/2)*sx,(z.y+z.h/2)*sy);}
+ c.fillStyle="#33323e";
+ for(const r of ROADS)c.fillRect(r.x*sx,r.y*sy,Math.max(2,r.w*sx),Math.max(2,r.h*sy));
+ /* 原作キャラ */
+ c.font="900 10px sans-serif";
+ for(const n of NPCS){c.fillStyle="#9be7ff";c.beginPath();
+  c.arc(n.x*sx,n.y*sy,3.5,0,Math.PI*2);c.fill();
+  c.fillStyle="rgba(220,240,255,.9)";c.fillText(n.name,n.x*sx,n.y*sy-7);}
+ /* 目的地 */
+ for(const d of dests){c.strokeStyle=d.col;c.lineWidth=3;
+  c.beginPath();c.arc(d.x*sx,d.y*sy,15,0,Math.PI*2);c.stroke();
+  c.fillStyle=d.col;c.font="900 17px sans-serif";c.fillText(d.mark,d.x*sx,d.y*sy+6);}
+ if(phoneMarker){c.fillStyle="#6ac4ff";c.beginPath();
+  c.arc(phoneMarker.x*sx,phoneMarker.y*sy,6,0,Math.PI*2);c.fill();}
+ /* 現在地（向き付き） */
+ const px=player.x*sx,py=player.y*sy;
+ c.fillStyle="#fff";c.strokeStyle="#2b8fe5";c.lineWidth=3;
+ c.beginPath();c.arc(px,py,7,0,Math.PI*2);c.fill();c.stroke();
+ c.strokeStyle="#fff";c.lineWidth=3;c.beginPath();c.moveTo(px,py);
+ c.lineTo(px+Math.cos(player.face)*18,py+Math.sin(player.face)*18);c.stroke();
+ c.fillStyle="#fff";c.font="900 12px sans-serif";c.fillText("現在地",px,py-14);
+ cv2.onclick=e=>{const r=cv2.getBoundingClientRect();
+  const wx=(e.clientX-r.left)/r.width*WORLD.w,wy=(e.clientY-r.top)/r.height*WORLD.h;
+  const z=zoneAt(wx,wy);
+  phoneMarker={x:wx,y:wy,label:z?z.name:"目的地"};
+  mapOpen=false;closeModal();
+  toast("目的地マーカーを設定"+(z?"「"+z.name+"」":"")+"<br><span style='font-size:.55em'>画面の矢印と距離を辿ろう</span>",2200);};
+}
 /* ---- メニュー ---- */
 let menuTab="status";
-function openMenu(tab){menuTab=tab||menuTab;renderMenu();}
+function openMenu(tab){if(modalLocked)return;menuTab=tab||menuTab;renderMenu();}
 function renderMenu(){
- const tabs=[["status","状態"],["tech","術式"],["gacha","ガチャ"],["shop","購買・強化"],["quest","任務"],["record","記録"],["help","操作"]];
+ const tabs=[["status","状態"],["tech","生得術式"],["shop","購買・強化"],["quest","任務"],["record","記録"],["help","操作"]];
  let html="<div class='tabs'>"+tabs.map(t=>"<button class='tab"+(menuTab===t[0]?" sel":"")+"' data-tab='"+t[0]+"'>"+t[1]+"</button>").join("")+"</div>";
  const btns=[{label:"閉じる",fn:closeModal}];
  if(menuTab==="status"){
@@ -3285,18 +3635,17 @@ function renderMenu(){
    +"<p style='color:#aeb8e8;font-size:12px'>セーブは自動保存されます。等級はレベルで上がります（4級→3級→2級→準1級→1級→特級）。仲間はストーリー進行で解放されます。</p>";
  }
  else if(menuTab==="tech"){
-  html+=hasBuff("heavenly")?"<p>天与呪縛のため術式は使えない。体術と呪具で戦う。ガチャでは呪具のみ排出される。</p><div class='grid'>"
-   :"<p>装備枠（タップで選択中の枠に入替）。術式はレベル習得とガチャで増えます。</p><div class='grid'>";
-  for(const id in TECHS){const t=TECHS[id],own=S.ownedTech[id];
-   const eq=S.equipped.indexOf(id);
-   html+="<div class='card'><b class='r"+t.rarity+"'>"+t.name+"</b> <small>"+t.rarity+(own?" Lv."+own:" 未習得")+"</small><br>"
-    +t.desc+"<br><small>技："+((TECH_SKILLS[id]||[]).map(k=>k.name).join("／")||t.name)+"（使うたび切替）</small>"
+  html+=hasBuff("heavenly")?"<p>天与呪縛のため術式は使えない。専用4技（游雲・万里ノ鎖・釈魂刀・超高速移動）を1〜4キー／画面の技ボタンで直接使う。呪具は「購買・強化」で呪石を使って入手・強化できる。</p><div class='grid'>"
+   :"<p>生得術式はキャラメイクで決まり、<b>生涯変えられない</b>。別の術式を習得したり切り替えたりはできない。技・熟練度・強化は生得術式の範囲内で伸ばそう。主要4技は1〜4キー／画面の技ボタンで直接発動できる。</p><div class='grid'>";
+  {const id=S.birthTech,t=TECHS[id],own=S.ownedTech[id]||1;
+   html+="<div class='card'><b class='r"+t.rarity+"'>"+t.name+"</b> <small>"+t.rarity+" Lv."+own+"（生得術式・固定）</small><br>"
+    +t.desc+"<br><small>技："+mainSkills(id).map((k,i)=>keyLabel((S.keybinds||DEFAULT_KEYBINDS)["skill"+(i+1)])+"="+k.name).join("／")+"（数字キー／タップで直接発動）</small>"
     +"<br><small>属性："+ELEMENT_NAMES[TECH_ELEMENT[id]||"ce"]+"／熟練度 "+((S.mastery||{})[id]||0)
     +(["","（熟練・威力+10%）","（達人・威力+20%／再使用-15%）","（極み・威力+30%／技名に「・極」）"][masteryTier(id)])+"</small>"
-    +"<br><small>呪力"+t.ce+"／再使用"+t.cd+"秒／威力×"+(own?techPower(id).toFixed(2):t.dmg)+"</small>"
-    +(own&&!(hasBuff("heavenly")&&id!=="none")?"<br><button class='tab' data-equip='"+id+"'>"+(eq>=0?"装備中（枠"+(eq+1)+"）":"枠"+(S.selTech+1)+"に装備")+"</button>":"")
+    +"<br><small>呪力"+t.ce+"／再使用"+t.cd+"秒／威力×"+techPower(id).toFixed(2)+"</small>"
+    +"<br><small style='color:#aeb8e8'>強化は「購買・強化」タブで呪石を使って行える（最大Lv.10）</small>"
     +"</div>";}
-  html+="</div><p>呪具</p><div class='grid'>";
+  html+="</div><p>呪具（入手・強化は「購買・強化」タブ）</p><div class='grid'>";
   for(const id in WEAPONS){const w=WEAPONS[id],own=S.ownedWeapon[id];
    html+="<div class='card'><b class='r"+w.rarity+"'>"+w.name+"</b> <small>"+w.rarity+(own?" Lv."+own:" 未所持")+"</small><br>"+w.desc+"<br><small>攻撃+"+w.atk+"</small>"
     +(own?"<br><button class='tab' data-weapon='"+id+"'>"+(S.weapon===id?"装備中":"装備する")+"</button>":"")+"</div>";}
@@ -3305,8 +3654,9 @@ function renderMenu(){
      return "<div class='card'><b>"+BINDINGS[id].name+"</b> "+(on?"<small style='color:#ffd76a'>発動中</small>":"")
       +"<br><small>"+BINDINGS[id].desc+"</small><br><button class='tab' data-binding='"+id+"'>"
       +(on?"解除する":"縛る")+"</button></div>";}).join("")+"</div>"
-   +"<p style='color:#aeb8e8;font-size:12px'>領域展開："+(hasBuff("heavenly")?"天与呪縛のため不可（集中ゲージで瞬殺）"
-     :S.domainLearned?"習得済み「"+(DOMAIN_NAMES[S.birthTech]||"生得領域")+"」":"未習得（任務を進めると習得イベント）")+"</p>";
+   +"<p style='color:#aeb8e8;font-size:12px'>切り札："+(hasBuff("heavenly")?"天与呪縛のため領域展開は不可（集中ゲージで瞬殺）"
+     :hasDomainTech(S.birthTech)?(S.domainLearned?"領域展開「"+DOMAIN_NAMES[S.birthTech]+"」習得済み":"領域展開「"+DOMAIN_NAMES[S.birthTech]+"」未習得（任務を進めると習得イベント）")
+     :(S.domainLearned?"奥義「"+(ultimateOf(S.birthTech)||{}).name+"」習得済み（この術式に領域展開はない）":"奥義「"+(ultimateOf(S.birthTech)||{}).name+"」未習得（この術式に領域展開はない。任務を進めると習得イベント）"))+"</p>";
  }
  else if(menuTab==="record"){
   const relicN=Object.keys(S.relics||{}).length;
@@ -3328,23 +3678,30 @@ function renderMenu(){
      return "<div class='card' style='"+(got?"":"opacity:.45")+"'><b>"+(got?"🏆 ":"🔒 ")+ACHIEVEMENTS[id].name
       +"</b><br><small>"+ACHIEVEMENTS[id].desc+"</small></div>";}).join("")+"</div>";
  }
- else if(menuTab==="gacha"){
-  const cap=20+S.questIdx*15;
-  const pickup=pickupId();
-  html+="<p>呪石 <b>"+S.stones+"</b>　天井まであと <b>"+(30-S.gachaPity)+"回</b>（SSR以上保証）<br>"
-   +"ピックアップ：<b class='r"+rarityOf(pickup)+"'>"+nameOf(pickup)+"</b>（同レア内50%）<br>"
-   +"<small style='color:#aeb8e8'>排出率 UR3%／SSR12%／SR25%／R60%。被りは自動強化（術式威力+5%／呪具攻撃+8%）。任務進行で引ける総数が増えます（現在 "+S.gachaPulls+" / "+cap+"回）。</small></p>";
-  btns.unshift({label:"1回引く（呪石30）",cls:"gold",disabled:S.stones<30||S.gachaPulls>=cap,fn:()=>doGacha(1)});
-  btns.unshift({label:"10回引く（呪石270）",cls:"red",disabled:S.stones<270||S.gachaPulls+10>cap,fn:()=>doGacha(10)});
- }
  else if(menuTab==="shop"){
   const cAtk=1200+S.upAtk*1150,cDef=1000+S.upDef*1050,cHp=1000+S.upHp*1050;
-  html+="<p>所持金 <b>"+S.money.toLocaleString()+"円</b>／呪石 <b>"+S.stones+"</b></p>";
-  btns.unshift({label:"回復薬を買う（600円）<small>所持 "+S.potions+"個。FキーでHP50%回復</small>",disabled:S.money<600,fn:()=>{S.money-=600;S.potions++;sfx.coin();updateHUD();save();renderMenu();}});
+  html+="<p>所持金 <b>"+S.money.toLocaleString()+"円</b>／呪石 <b>"+S.stones+"</b></p>"
+   +"<p style='color:#aeb8e8;font-size:12px'>呪石は任務・仕事・探索で集まり、呪具の入手と生得術式・呪具の強化に使える。</p>";
+  /* 生得術式の強化（別の術式は習得できない） */
+  if(!hasBuff("heavenly")){const lv=S.ownedTech[S.birthTech]||1,cost=techUpCost(lv);
+   html+="<div class='card' style='margin:6px 0'><b>生得術式「"+TECHS[S.birthTech].name+"」Lv."+lv+"</b>"
+    +(lv>=10?"<br><small>最大レベル</small>"
+     :"<br><button class='tab' data-up-tech='1' "+(S.stones<cost?"disabled style='opacity:.4'":"")+">呪石"+cost+"で強化（威力+5%）</button>")
+    +"</div>";}
+  html+="<p><b>呪具</b>（呪石で入手・強化）</p><div class='grid'>"
+   +Object.keys(WEAPONS).map(id=>{const w=WEAPONS[id],own=S.ownedWeapon[id]||0;
+     const price=weaponPrice(id),up=weaponUpCost(own);
+     return "<div class='card'><b class='r"+w.rarity+"'>"+w.name+"</b> <small>"+w.rarity+(own?" Lv."+own:" 未所持")+"</small><br>"
+      +w.desc+"<br><small>攻撃+"+w.atk+"</small><br>"
+      +(!own?"<button class='tab' data-buy-weapon='"+id+"' "+(S.stones<price?"disabled style='opacity:.4'":"")+">呪石"+price+"で入手</button>"
+       :own>=10?"<small>最大レベル</small>"
+       :"<button class='tab' data-up-weapon='"+id+"' "+(S.stones<up?"disabled style='opacity:.4'":"")+">呪石"+up+"で強化（攻撃+8%）</button>")
+      +"</div>";}).join("")+"</div>";
+  btns.unshift({label:"回復薬を買う（900円）<small>所持 "+S.potions+"個。FキーでHP38%回復</small>",disabled:S.money<900,fn:()=>{S.money-=900;S.potions++;sfx.coin();updateHUD();save();renderMenu();}});
   btns.unshift({label:"体術修行：攻撃力+3（"+cAtk+"円）<small>現在 Lv."+S.upAtk+"</small>",disabled:S.money<cAtk,fn:()=>{S.money-=cAtk;S.upAtk++;sfx.level();updateHUD();save();renderMenu();}});
   btns.unshift({label:"呪力防御修行：防御力+1.6（"+cDef+"円）<small>現在 Lv."+S.upDef+"</small>",disabled:S.money<cDef,fn:()=>{S.money-=cDef;S.upDef++;sfx.level();updateHUD();save();renderMenu();}});
   btns.unshift({label:"肉体強化：最大HP+25（"+cHp+"円）<small>現在 Lv."+S.upHp+"</small>",disabled:S.money<cHp,fn:()=>{S.money-=cHp;S.upHp++;S.hp+=25;sfx.level();updateHUD();save();renderMenu();}});
-  btns.unshift({label:"呪石を買う（3000円→呪石30）",disabled:S.money<3000,fn:()=>{S.money-=3000;S.stones+=30;sfx.coin();updateHUD();save();renderMenu();}});
+  btns.unshift({label:"呪石を買う（4500円→呪石30）",disabled:S.money<4500,fn:()=>{S.money-=4500;S.stones+=30;sfx.coin();updateHUD();save();renderMenu();}});
  }
  else if(menuTab==="quest"){
   const bondList=Object.keys(ALLIES).map(id=>ALLIES[id].name+" 絆"+bondOf(id)).join("／");
@@ -3365,22 +3722,22 @@ function renderMenu(){
      +keyLabel(kb[a])+"</b><br><button class='tab' data-rebind='"+a+"'>キーを変更</button></div>").join("")
    +"</div><button class='tab' data-resetkeys='1' style='margin:8px 0'>キー設定を初期に戻す</button>"
    +"<p>予備キー：矢印キー＝移動、Space／左クリック＝攻撃、右クリック＝術式、Shift＝回避、"
-   +"Tab＝スマホ、Esc＝閉じる／メニュー、1〜3・ホイール＝術式切替。スマホは画面右上の📱ボタンでも開ける。</p>"
-   +"<p><b>スマホ実機</b><br>左スティック：移動　右ボタン：攻撃／術式／回避／反転／領域<br>"
-   +"術式枠タップ：切替　NPCに近づいて「話す」表示をタップ：会話　📱：ゲーム内スマホ</p>"
+   +"Tab＝スマホ、Esc＝閉じる／メニュー。1〜4＝生得術式の技1〜4を直接発動（上のキー設定で変更可）。生得術式は生涯固定で切り替えられない。スマホは画面右上の📱ボタンでも開ける。</p>"
+   +"<p><b>スマホ実機</b><br>左スティック：移動　右ボタン：攻撃／術式／回避／反転／切り札（領域・奥義）<br>"
+   +"画面上部の技ボタン（1〜4表示）：その技を直接発動　NPCに近づいて「話す」表示をタップ：会話　📱：ゲーム内スマホ</p>"
    +"<p><b>コツ</b><br>・仕事はスマホに届く。受注→祓除／巡回→スマホで報酬受取<br>"
    +"・原作キャラは東京を歩き回っている。居場所はスマホ「仲間の居場所」で確認<br>"
-   +"・地図アプリでエリアへ移動できる。マップは広いので活用しよう<br>"
+   +"・"+keyLabel(kb.map)+"キー／🗺️ボタン／ミニマップタップで全体マップがすぐ開く。目的地・原作キャラの居場所が分かる<br>"
+   +"・スマホの地図アプリでエリアへ移動できる<br>"
    +"・敵には弱点属性がある。特級は同じ術式に耐性が付くので技を変えよう<br>"
-   +"・領域ゲージ100%で領域ボタン（習得イベント後）。必中必殺</p>";
+   +"・切り札ゲージ100%でボタン発動（習得イベント後）。領域がある術式は領域展開（必中必殺）、ない術式は奥義<br>"
+   +"・連鎖祓除で報酬アップ。凶悪な精鋭呪霊は強いが報酬が大きい。弱点を突くとゲージが大きく溜まる</p>";
  }
  showModal("メニュー",html,btns);
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{menuTab=b.dataset.tab;renderMenu();});
- document.querySelectorAll("[data-equip]").forEach(b=>b.onclick=()=>{
-  const id=b.dataset.equip;const cur=S.equipped.indexOf(id);
-  if(cur>=0){S.selTech=cur;}
-  else{S.equipped[S.selTech]=id;}
-  updateHUD();save();renderMenu();});
+ document.querySelectorAll("[data-buy-weapon]").forEach(b=>b.onclick=()=>{buyWeapon(b.dataset.buyWeapon);});
+ document.querySelectorAll("[data-up-weapon]").forEach(b=>b.onclick=()=>{upgradeWeapon(b.dataset.upWeapon);});
+ document.querySelectorAll("[data-up-tech]").forEach(b=>b.onclick=()=>{upgradeBirthTech();});
  document.querySelectorAll("[data-weapon]").forEach(b=>b.onclick=()=>{
   S.weapon=b.dataset.weapon;updateHUD();save();renderMenu();});
  document.querySelectorAll("[data-ally]").forEach(b=>b.onclick=()=>{
@@ -3397,44 +3754,27 @@ function renderMenu(){
  document.querySelectorAll("[data-resetkeys]").forEach(b=>b.onclick=()=>{
   S.keybinds={...DEFAULT_KEYBINDS};updateHUD();save();renderMenu();});
 }
-/* ---- ガチャ ---- */
-const GACHA_POOL=[...Object.keys(TECHS).filter(id=>id!=="basic"&&id!=="none").map(id=>({kind:"tech",id})),...Object.keys(WEAPONS).map(id=>({kind:"weapon",id}))];
-const gachaPool=()=>hasBuff("heavenly")?GACHA_POOL.filter(p=>p.kind==="weapon"):GACHA_POOL;
-const rarityOf=id=>(TECHS[id]||WEAPONS[id]).rarity;
-const nameOf=id=>(TECHS[id]||WEAPONS[id]).name;
-function pickupId(){const pool=gachaPool().filter(p=>rarityOf(p.id)==="SSR"||rarityOf(p.id)==="UR");
- const day=Math.floor(Date.now()/86400000);return pool[day%pool.length].id;}
-function rollGacha(){
- S.gachaPity++;
- let rarity;const r=Math.random();
- if(S.gachaPity>=30)rarity=Math.random()<0.2?"UR":"SSR";
- else rarity=r<0.03?"UR":r<0.15?"SSR":r<0.40?"SR":"R";
- if(rarity==="SSR"||rarity==="UR")S.gachaPity=0;
- let pool=gachaPool().filter(p=>rarityOf(p.id)===rarity);
- if(!pool.length)pool=gachaPool();
- const pk=pickupId();
- let pick;
- if(pool.some(p=>p.id===pk)&&Math.random()<0.5)pick=pool.find(p=>p.id===pk);
- else pick=choice(pool);
- return pick;}
-function doGacha(n){
- const cost=n===10?270:30;if(S.stones<cost)return;
- S.stones-=cost;const results=[];
- for(let i=0;i<n;i++){S.gachaPulls++;const p=rollGacha();
-  let dup=false;
-  if(p.kind==="tech"){dup=!!S.ownedTech[p.id];S.ownedTech[p.id]=Math.min(10,(S.ownedTech[p.id]||0)+1);
-   if(!S.equipped.includes(p.id)&&S.equipped.includes(null))S.equipped[S.equipped.indexOf(null)]=p.id;}
-  else{dup=!!S.ownedWeapon[p.id];S.ownedWeapon[p.id]=Math.min(10,(S.ownedWeapon[p.id]||0)+1);
-   if(!S.weapon)S.weapon=p.id;}
-  results.push({...p,dup});}
- sfx.gacha();if(results.some(r=>rarityOf(r.id)==="UR")){fxFlash("#ffd76a",0.6);slowmo=Math.max(slowmo,0.4);showSkill("UR","特級の輝き","#ffd76a");}
- if(navigator.vibrate)navigator.vibrate(results.some(r=>rarityOf(r.id)==="UR")?[50,40,90]:30);
- const html="<div class='gachaResult'>"+results.map(r=>{
-   const rar=rarityOf(r.id);
-   return "<div class='big r"+rar+"' style='font-size:"+(n===1?30:19)+"px'>"+rar+" "+nameOf(r.id)+(r.dup?" <small>強化+1</small>":" <small>NEW!</small>")+"</div>";}).join("")
-  +"<p>呪石 残り "+S.stones+"／天井まであと "+(30-S.gachaPity)+"回</p></div>";
- showModal("ガチャ結果",html,[{label:"メニューへ戻る",cls:"gold",fn:()=>openMenu("gacha")},{label:"閉じる",fn:closeModal}]);
- updateHUD();save();}
+/* ---- 購買：呪具の入手・強化と生得術式の強化（呪石を使う） ---- */
+const WEAPON_PRICE={R:30,SR:70,SSR:140,UR:240};
+const weaponPrice=id=>WEAPON_PRICE[WEAPONS[id].rarity]||50;
+const weaponUpCost=lv=>25+20*Math.max(0,lv-1);
+const techUpCost=lv=>30+20*Math.max(0,lv-1);
+function buyWeapon(id){if(!WEAPONS[id]||S.ownedWeapon[id])return false;
+ const price=weaponPrice(id);if(S.stones<price){toast("呪石が足りない（必要 "+price+"）",1400);return false;}
+ S.stones-=price;S.ownedWeapon[id]=1;if(!S.weapon)S.weapon=id;
+ sfx.fanfare();toast("呪具を入手「"+WEAPONS[id].name+"」",2200);
+ updateHUD();save();renderMenu();return true;}
+function upgradeWeapon(id){const lv=S.ownedWeapon[id]||0;if(!lv||lv>=10)return false;
+ const cost=weaponUpCost(lv);if(S.stones<cost){toast("呪石が足りない（必要 "+cost+"）",1400);return false;}
+ S.stones-=cost;S.ownedWeapon[id]=lv+1;sfx.level();
+ toast("呪具「"+WEAPONS[id].name+"」Lv."+(lv+1)+"（攻撃+8%）",2000);
+ updateHUD();save();renderMenu();return true;}
+function upgradeBirthTech(){if(hasBuff("heavenly"))return false;
+ const id=S.birthTech,lv=S.ownedTech[id]||1;if(lv>=10)return false;
+ const cost=techUpCost(lv);if(S.stones<cost){toast("呪石が足りない（必要 "+cost+"）",1400);return false;}
+ S.stones-=cost;S.ownedTech[id]=lv+1;sfx.level();
+ toast("生得術式「"+TECHS[id].name+"」Lv."+(lv+1)+"（威力+5%）",2000);
+ updateHUD();save();renderMenu();return true;}
 
 
 /* ================= キャラメイク（ポイント制） ================= */
@@ -3497,8 +3837,8 @@ const BUFFS={
  blackFlash:{name:"黒閃の素質",cost:28,desc:"黒閃（クリティカル）率+4%。それでも狙っては出せない"},
  reverse:{name:"反転術式習得",cost:35,desc:"回復量アップ・コスト減・再使用短縮"},
  body:{name:"身体能力強化",cost:26,desc:"攻撃+20%・移動速度+10%"},
- vessel:{name:"器の素質",cost:40,desc:"最大HP+30%・領域ゲージが溜まりやすい"},
- domainTalent:{name:"領域の才",cost:35,desc:"領域ゲージ+60%・領域ダメージ+30%"},
+ vessel:{name:"器の素質",cost:40,desc:"最大HP+30%・切り札ゲージが溜まりやすい"},
+ domainTalent:{name:"切り札の才",cost:35,desc:"切り札ゲージ+60%・領域／奥義ダメージ+30%"},
  growth:{name:"成長の才",cost:24,desc:"経験値+35%"},
  luck:{name:"幸運",cost:20,desc:"お金+20%・呪石ドロップ率アップ"},
  wealth:{name:"名家出身",cost:12,desc:"初期所持金+8000円"},
@@ -3559,15 +3899,17 @@ function renderCreator(){
  html+="</div>";
  /* ②術式 */
  const heavenlySel=creatorSel.buffs.includes("heavenly");
- html+="<div class='csec panel'><h2>② 生得術式を選ぶ</h2><div class='note'>"
+ html+="<div class='csec panel'><h2>② 生得術式を選ぶ（生涯固定）</h2><div class='note'>"
   +(heavenlySel?"天与呪縛のため術式は選べない。「術式なし（体術・呪具）」で固定される。"
-   :"強い術式ほど高コスト。無下限（85pt）や御廚子（80pt）を選ぶと、バフはほとんど取れない。弱い術式は安く、バフとの組み合わせで個性が出る。「術式なし」は天与呪縛専用。")
+   :"生得術式は一度決めたら<b>生涯変えられない</b>。別の術式を習得したり切り替えたりはできないので慎重に。強い術式ほど高コストで、無下限（85pt）や御廚子（80pt）を選ぶとバフはほとんど取れない。弱い術式は安く、バフとの組み合わせで個性が出る。「術式なし」は天与呪縛専用。")
   +"</div><div class='opts'>";
  for(const t of BIRTH_TECHS){const def=TECHS[t.id];
   const dis=heavenlySel?t.id!=="none":t.id==="none";
   html+="<button class='opt"+(creatorSel.tech===t.id?" sel":"")+"' data-tech='"+t.id+"'"+(dis?" disabled style='opacity:.38'":"")+">"
    +"<span class='cost'>"+(t.cost?t.cost+"pt":"無料")+"</span><b class='r"+def.rarity+"'>"+def.name+"</b>"
-   +"<small>"+t.desc+"<br>技："+((TECH_SKILLS[t.id]||[]).map(k=>k.name).join("／"))+"<br>威力×"+def.dmg+"／呪力"+def.ce+"／再使用"+def.cd+"秒</small></button>";}
+   +"<small>"+t.desc+"<br>技："+((TECH_SKILLS[t.id]||[]).map(k=>k.name).join("／"))
+   +"<br>"+(t.id==="none"?"領域展開なし（天与呪縛・瞬殺）":hasDomainTech(t.id)?"領域展開「"+DOMAIN_NAMES[t.id]+"」":"領域展開なし・奥義「"+(ultimateOf(t.id)||{}).name+"」")
+   +"<br>威力×"+def.dmg+"／呪力"+def.ce+"／再使用"+def.cd+"秒</small></button>";}
  html+="</div></div>";
  /* ③バフ */
  html+="<div class='csec panel'><h2>③ 生まれつきのバフ</h2><div class='note'>複数選択可。六眼（60pt）は強い術式とは両立しにくい。天与呪縛（45pt）を選ぶと術式は使えなくなり、体術・呪具特化になる。</div><div class='opts'>";
@@ -3641,16 +3983,16 @@ function applyCreation(sel,name){
  S.ownedTech={};S.ownedTech[sel.tech]=1;
  if(hasBuff("heavenly")){S.equipped=["none",null,null];
   S.ownedWeapon={tozama:1};S.weapon="tozama";S.potions+=2;}
- else{if(sel.tech!=="basic")S.ownedTech.basic=1;
-  S.equipped=[sel.tech,sel.tech!=="basic"?"basic":null,null];}
+ else{S.equipped=[sel.tech,null,null];}
  S.selTech=0;
  if(hasBuff("domainTalent"))S.domainLearned=true;
  /* 強くてニューゲームの引き継ぎ */
  try{const raw=localStorage.getItem("jujutsu_ngplus");
   if(raw){const carry=JSON.parse(raw);localStorage.removeItem("jujutsu_ngplus");
    S.ngPlus=carry.ngPlus||1;
-   for(const k in (carry.ownedTech||{}))if(!hasBuff("heavenly"))
-    S.ownedTech[k]=Math.max(S.ownedTech[k]||0,carry.ownedTech[k]);
+   /* 周回でも生得術式は今回選んだものだけ。同じ術式ならレベルを引き継ぐ */
+   if(!hasBuff("heavenly")&&(carry.ownedTech||{})[S.birthTech])
+    S.ownedTech[S.birthTech]=Math.max(S.ownedTech[S.birthTech]||0,carry.ownedTech[S.birthTech]);
    for(const k in (carry.ownedWeapon||{}))S.ownedWeapon[k]=Math.max(S.ownedWeapon[k]||0,carry.ownedWeapon[k]);
    S.relics=carry.relics||{};S.achievements=carry.achievements||{};
    S.endingsSeen=carry.endingsSeen||{};S.mastery=carry.mastery||{};
@@ -3674,7 +4016,7 @@ function applyStoryEffect(effect){
  if(effect==="heal"){S.hp=maxHp();S.ce=maxCe();toast("全回復した",1200);}
  else if(effect.startsWith("stones")){const n=+effect.slice(6);S.stones+=n;toast("呪石 +"+n,1200);}
  else if(effect.startsWith("exp")){gainExp(+effect.slice(3));}
- else if(effect.startsWith("domain")){S.domain=clamp(S.domain+(+effect.slice(6)),0,100);toast("領域ゲージ +"+effect.slice(6)+"%",1200);}
+ else if(effect.startsWith("domain")){S.domain=clamp(S.domain+(+effect.slice(6)),0,100);toast("切り札ゲージ +"+effect.slice(6)+"%",1200);}
  updateHUD();save();}
 function showStory(chapterTitle,lines,cb){
  if(!lines||!lines.length){if(cb)cb();return;}
@@ -3688,10 +4030,10 @@ function showStory(chapterTitle,lines,cb){
    const btns=line.choices.map(ch=>({label:ch.label,fn:()=>{
      applyChoice(ch,chapterTitle);
      showModal(chapterTitle,"<div class='storyChapter'>"+chapterTitle+"</div><div class='storyText'>"+ch.reply+"</div>",
-      [{label:"次へ ▶",cls:"red",fn:()=>{i++;step();}}]);}}));
-   showModal(chapterTitle,html,btns);
+      [{label:"次へ ▶",cls:"red",fn:()=>{i++;step();}}],true);}}));
+   showModal(chapterTitle,html,btns,true);
   }else{
-   showModal(chapterTitle,html,[{label:i>=lines.length-1?"閉じる":"次へ ▶",cls:"red",fn:()=>{i++;step();}}]);
+   showModal(chapterTitle,html,[{label:i>=lines.length-1?"閉じる":"次へ ▶",cls:"red",fn:()=>{i++;step();}}],true);
   }};
  step();}
 
@@ -3708,9 +4050,10 @@ function updateHelpLine(){
  const el=$("helpLine");if(!el)return;
  const kb=S.keybinds||DEFAULT_KEYBINDS;
  el.textContent=keyLabel(kb.up)+keyLabel(kb.left)+keyLabel(kb.down)+keyLabel(kb.right)
-  +":移動　"+keyLabel(kb.attack)+"/左クリック:攻撃　"+keyLabel(kb.technique)+"/右クリック:術式　1-3:術式切替　"
-  +keyLabel(kb.dodge)+"/Shift:回避　"+keyLabel(kb.heal)+":反転　"+keyLabel(kb.domain)+":領域　"
-  +keyLabel(kb.talk)+":話す　"+keyLabel(kb.potion)+":薬　"+keyLabel(kb.phone)+"/Tab:スマホ　Esc:メニュー";}
+  +":移動　"+keyLabel(kb.attack)+"/左クリック:攻撃　"+keyLabel(kb.technique)+"/右クリック:術式　"
+  +keyLabel(kb.skill1)+keyLabel(kb.skill2)+keyLabel(kb.skill3)+keyLabel(kb.skill4)+":技1-4直接発動　"
+  +keyLabel(kb.dodge)+"/Shift:回避　"+keyLabel(kb.heal)+":反転　"+keyLabel(kb.domain)+":切り札　"
+  +keyLabel(kb.talk)+":話す　"+keyLabel(kb.potion)+":薬　"+keyLabel(kb.map)+":マップ　"+keyLabel(kb.phone)+"/Tab:スマホ　Esc:メニュー";}
 window.addEventListener("blur",clearKeys);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)clearKeys();});
 document.addEventListener("click",e=>{
@@ -3724,7 +4067,9 @@ window.addEventListener("keydown",e=>{
  if(rebinding){
   e.preventDefault();
   if(k!=="escape"){S.keybinds=S.keybinds||{...DEFAULT_KEYBINDS};
-   S.keybinds[rebinding]=k;save();updateHelpLine();}
+   const oldKey=S.keybinds[rebinding];
+   for(const a in S.keybinds)if(a!==rebinding&&S.keybinds[a]===k)S.keybinds[a]=oldKey; /* 競合したら入れ替え */
+   S.keybinds[rebinding]=k;save();updateHelpLine();updateHUD();}
   rebinding=null;if(modalOpen)renderMenu();return;}
  if(["arrowup","arrowdown","arrowleft","arrowright"," ","tab"].includes(k))e.preventDefault();
  keys[k]=true;
@@ -3732,22 +4077,31 @@ window.addEventListener("keydown",e=>{
  const kb=S.keybinds||DEFAULT_KEYBINDS;
  if(k==="escape"){
   if(phoneOpen)closePhone();
-  else if(modalOpen)closeModal();
+  else if(modalLocked)return; /* ストーリー・ボス選択はEscで閉じられない（進行が止まるため） */
+  else if(modalOpen){mapOpen=false;closeModal();}
   else openMenu();
+  return;}
+ if(k===kb.map){
+  if(modalLocked)return;
+  if(mapOpen){mapOpen=false;closeModal();}
+  else if(!modalOpen)openFullMap();
   return;}
  if(k==="tab"||k===kb.phone){
   if(modalOpen)return;
   if(phoneOpen)closePhone();else openPhone();
   return;}
  if(modalOpen||phoneOpen)return;
- if(k===kb.attack||k===" "||k==="j"&&kb.attack==="j")doAttack();
+ if(k===kb.skill1)doTechnique(0);
+ else if(k===kb.skill2)doTechnique(1);
+ else if(k===kb.skill3)doTechnique(2);
+ else if(k===kb.skill4)doTechnique(3);
+ else if(k===kb.attack||k===" "||k==="j"&&kb.attack==="j")doAttack();
  else if(k===kb.technique)doTechnique();
  else if(k===kb.dodge||k==="shift")doDodge();
  else if(k===kb.heal)doHeal();
  else if(k===kb.domain)doDomain();
  else if(k===kb.potion)doPotion();
  else if(k===kb.menu)openMenu();
- else if(k==="1"||k==="2"||k==="3"){S.selTech=+k-1;updateHUD();}
  else if(k===kb.talk){const n=nearNPC();if(n)talkNPC(n);}
 });
 window.addEventListener("keyup",e=>{delete keys[e.key.toLowerCase()];});
@@ -3764,8 +4118,10 @@ function bindBtn(id,fn){const el=$(id);
  el.addEventListener("pointerdown",e=>{e.preventDefault();el.blur&&el.blur();fn();});}
 bindBtn("btnAtk",doAttack);bindBtn("btnTech",doTechnique);bindBtn("btnDodge",doDodge);
 bindBtn("btnHeal",doHeal);bindBtn("btnDom",doDomain);
-$("menuBtn").onclick=e=>{e.currentTarget.blur();if(started)openMenu();};
-$("phoneBtn").onclick=e=>{e.currentTarget.blur();if(started)openPhone();};
+$("menuBtn").onclick=e=>{e.currentTarget.blur();if(started&&!modalLocked)openMenu();};
+$("mapBtn").onclick=e=>{e.currentTarget.blur();if(started&&!modalLocked)openFullMap();};
+$("minimap").onclick=e=>{e.currentTarget.blur&&e.currentTarget.blur();if(started&&!modalLocked)openFullMap();};
+$("phoneBtn").onclick=e=>{e.currentTarget.blur();if(started&&!modalLocked)openPhone();};
 $("phoneCloseBtn").onclick=e=>{e.currentTarget.blur();closePhone();};
 $("phoneOverlay").addEventListener("pointerdown",e=>{
  if(e.target===$("phoneOverlay"))closePhone();});
@@ -3787,7 +4143,7 @@ $("interact").addEventListener("click",()=>{const n=nearNPC();if(n&&!modalOpen&&
  const end=e=>{if(e.pointerId===pid){pid=null;joyVec.x=0;joyVec.y=0;joyVec.active=false;setKnob(0,0);}};
  joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);
 })();
-/* マウス：左クリック攻撃（押しっぱなし連打）／右クリック術式／ホイール術式切替
+/* マウス：左クリック攻撃（押しっぱなし連打）／右クリック術式（順に発動）／1〜4キー技直接発動
    タッチ：画面タップでNPC会話 */
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 cv.addEventListener("pointerdown",e=>{
@@ -3796,22 +4152,25 @@ cv.addEventListener("pointerdown",e=>{
  if(e.button===0){mouseAtkHeld=true;doAttack();}
  else if(e.button===2)doTechnique();});
 window.addEventListener("pointerup",e=>{if(e.button===0)mouseAtkHeld=false;});
-cv.addEventListener("wheel",e=>{
- if(!started||modalOpen||phoneOpen)return;
- e.preventDefault();
- S.selTech=(S.selTech+(e.deltaY>0?1:2))%3;updateHUD();},{passive:false});
 /* ================= ループ ================= */
 let lastT=performance.now();
+let frameErrLogged=false;
 function frame(now){requestAnimationFrame(frame);
  let dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
- if(!started){draw();return;}
- if(hitstop>0){hitstop-=dt;draw();return;}
- if(slowmo>0){slowmo-=dt;dt*=0.26;}
- if(!paused&&!modalOpen&&!phoneOpen)update(dt);
- draw();}
+ try{
+  if(!started){draw();return;}
+  if(hitstop>0){hitstop-=dt;draw();return;}
+  if(slowmo>0){slowmo-=dt;dt*=0.26;}
+  if(!paused&&!modalOpen&&!phoneOpen)update(dt);
+  draw();
+ }catch(err){ /* 1フレームの例外で画面が止まらないようにする */
+  if(!frameErrLogged){frameErrLogged=true;console.error(err);}}}
 requestAnimationFrame(frame);
 /* ================= 開始 ================= */
 function startGame(fresh,created){
+ modalLocked=false;modalOpen=false;storyTransition=false;transitionIdle=0;pendingBossChoice=null;
+ if(typeof phoneOpen!=="undefined"&&phoneOpen)closePhone();
+ $("modal").style.display="none";
  if(fresh){S=defaultState();try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
  syncPlayerFromState();initNPCs();ensurePhone();spawnAlly();clearKeys();
  enemies=[];projectiles=[];particles=[];floaters=[];hazards=[];summons=[];
@@ -3820,6 +4179,7 @@ function startGame(fresh,created){
  $("title").style.display="none";$("creator").style.display="none";
  for(let i=0;i<14;i++)spawnAmbient();
  ensureQuestEnemies();updateHUD();save();
+ if(recoverPendingBoss())return;
  const q=QUESTS[S.questIdx];
  if(created&&q&&STORY[S.questIdx]&&STORY[S.questIdx].intro){
   setTimeout(()=>showStory(q.title,STORY[S.questIdx].intro,()=>ensureQuestEnemies()),350);}
@@ -3839,20 +4199,21 @@ syncPlayerFromState();updateHUD();
 /* テスト用API */
 window.JJK={get S(){return S;},player,QUESTS,TECHS,
  get enemies(){return enemies;},
- start:startGame,update,draw,doAttack,doTechnique,doDodge,doHeal,doDomain,doGacha,
+ start:startGame,update,draw,doAttack,doTechnique,doDodge,doHeal,doDomain,buyWeapon,upgradeWeapon,upgradeBirthTech,weaponPrice,weaponUpCost,techUpCost,
  spawnEnemy,damageEnemy,completeQuest,ensureQuestEnemies,save,load,talkNPC,NPCS,
  setPaused:v=>{paused=v;},closeModal,
  NPCS_ALL:NPCS,ALLIES,BUFFS,DEBUFFS,BIRTH_TECHS,APPEARANCE_OPTS,STORY,
  creatorPoints,creatorConflict,defaultCreatorSel,applyCreation,openCreator,showStory,
  hasBuff,hasDebuff,maxHp,maxCe,playerAtk,critRate,spawnAlly,flag,bondOf,totalBond,addBond,applyChoice,determineEnding,showEnding,bossDefeatedChoice,SPAREABLE,
- get allyEnt(){return allyEnt;},TECH_SKILLS,DOMAIN_NAMES,executeSkill,showSkill,enemySkill,ALLY_SKILLS,
+ get allyEnt(){return allyEnt;},TECH_SKILLS,DOMAIN_NAMES,ULTIMATE_MOVES,ALLY_DOMAINS,ENEMY_DOMAINS,hasDomainTech,ultimateOf,doUltimate,executeSkill,showSkill,enemySkill,ALLY_SKILLS,ENEMY_SKILLS,mainSkills,updateHUD,
+ get killStreak(){return killStreak;},
  SUBQUESTS,RELICS,TRACE_CHAINS,BINDINGS,ACHIEVEMENTS,ENEMY_WEAK,TECH_ELEMENT,checkAchievements,
  PROPS,SIGNALS,drawHuman,masteryTier,hasBinding,
  WORLD,ZONES,BUILDINGS,TREES,openPhone,closePhone,renderPhone,acceptPhoneJob,claimPhoneJob,
- generatePhoneJob,travelToZone,travelCost,startMiniGame,updateNPCs,initNPCs,addPhoneMsg,
+ generatePhoneJob,travelToZone,travelCost,startMiniGame,updateNPCs,initNPCs,addPhoneMsg,openFullMap,destInfo,openMenu,ensureJobEnemies,recoverPendingBoss,questTargetPos,
  checkTitles,rankingList,playerScore,seasonInfo,randomEvent,clearKeys,keyLabel,updateHelpLine,
  DEFAULT_KEYBINDS,KEYBIND_LABELS,
- get phoneOpen(){return phoneOpen;},get phoneMarker(){return phoneMarker;},
+ get phoneOpen(){return phoneOpen;},get phoneMarker(){return phoneMarker;},get modalOpen(){return modalOpen;},get modalLocked(){return modalLocked;},get mapOpen(){return mapOpen;},get storyTransition(){return storyTransition;},
  get miniGame(){return miniGame;},get rebinding(){return rebinding;}};
 </script>
 </body>
