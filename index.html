@@ -1474,7 +1474,7 @@ function damageEnemy(e,dmg,opts){opts=opts||{};if(e.dead)return;
  if(opts.slow)e.slow=Math.max(e.slow,opts.slow);
  if(opts.freeze){e.freezeT=Math.max(e.freezeT||0,opts.freeze);e.stun=Math.max(e.stun,opts.freeze*(e.boss?0.4:1));}
  if(opts.burn)e.burnT=Math.max(e.burnT||0,opts.burn);
- if(opts.kb){const kbf=e.boss?0.35:1;e.kbX+=Math.cos(opts.kb)*opts.kbPow*kbf;e.kbY+=Math.sin(opts.kb)*opts.kbPow*kbf;}
+ if(opts.kb!==undefined&&opts.kb!==null){const kbf=e.boss?0.55:1;e.kbX+=Math.cos(opts.kb)*(opts.kbPow||160)*kbf;e.kbY+=Math.sin(opts.kb)*(opts.kbPow||160)*kbf;const _kbl=Math.hypot(e.kbX,e.kbY);if(_kbl>760){e.kbX*=760/_kbl;e.kbY*=760/_kbl;}}
  floater(e.x+rand(-8,8),e.y-e.r-8,Math.round(dmg)+(crit?" "+(opts.critText||"黒閃!"):""),crit?"#ff5d6c":(opts.col||"#fff"),crit?27:16);
  burst(e.x,e.y,crit?"#ff2b4a":e.def.col,crit?48:13,crit?360:190,.55,crit?6:4);
  slashFx(e.x,e.y-14,rand(0,Math.PI*2),crit?"#ff2b4a":(opts.col||"#cdd6ff"),crit?130:74);
@@ -1670,14 +1670,13 @@ function doAttack(){if(paused||modalOpen||player.atkCd>0)return;
   const a=Math.atan2(e.y-player.y,e.x-player.x);
   if(Math.abs(angDiff(a,player.face))>arc)continue;
   hitAny=true;
-  const chainBonus=Math.min(0.06,player.chain*0.015);
-  const crit=Math.random()<critRate()+chainBonus;
+  const crit=Math.random()<critRate(); /* 黒閃／急所の抽選はここだけ。表示率と実測を一致させる */
   let dmg=playerAtk()*rand(.88,1.14)*stepMul;
   if(crit&&hasBuff("heavenly")){dmg*=2.0;player.chain++;player.chainT=2.6;
    toast(player.chain>1?"急所 "+player.chain+"連撃！":"急所を突いた！",800);}
   else if(crit){dmg*=2.4;S.blackFlash++;player.chain++;player.chainT=2.6;
    toast(player.chain>1?"黒閃 "+player.chain+"連鎖！":"黒閃！",800);}
-  damageEnemy(e,dmg,{crit,critText:hasBuff("heavenly")?"急所!":"黒閃!",kb:a,kbPow:crit?340:(step===2?300:150),element:"physical"});}
+  damageEnemy(e,dmg,{crit,blackFlash:crit,critText:hasBuff("heavenly")?"急所!":"黒閃!",kb:a,kbPow:crit?340:(step===2?300:150),element:"physical"});}
  if(hitAny){player.vx+=Math.cos(player.face)*(step===1?95:40);player.vy+=Math.sin(player.face)*(step===1?95:40);
   hitstop=Math.max(hitstop,step===2?0.05:0.028);shake=Math.max(shake,step===2?4.5:2.5);
   if(step===2)floater(player.x,player.y-66,"三段目・薙ぎ払い！","#9be7ff",16);
@@ -1729,7 +1728,7 @@ function allySkill(al,e){
    if(!e.dead)delayHit(()=>{if(!e.dead)damageEnemy(e,base*0.9,{col:"#6ac4ff",kb:a,kbPow:300});},130);}
   else if(idx===1){const crit=Math.random()<0.55;
    damageEnemy(e,base*(crit?2.4:1.1),{col:sk.col,crit,kb:a,kbPow:crit?380:180});
-   if(crit){S.blackFlash++;toast("虎杖の黒閃！",900);}}
+   if(crit){toast("虎杖の黒閃！",900);}}
   else if(idx===2){for(let i=0;i<3;i++){const dly=i*110;
     if(!e.dead)delayHit(()=>{if(!e.dead)damageEnemy(e,base*0.62,{col:sk.col,kb:a,kbPow:150+i*60});},dly);}}
   else{damageEnemy(e,base*1.15,{col:"#ffb08a",kb:a,kbPow:200});
@@ -2632,7 +2631,7 @@ function update(dt){time+=dt;S.playSec+=dt;
    e.vx=dd>14?Math.cos(a)*e.def.spd*0.32:0;e.vy=dd>14?Math.sin(a)*e.def.spd*0.32:0;}
   if(e.slow>0)e.slow-=dt;
   e.x+=(e.vx+e.kbX)*dt;e.y+=(e.vy+e.kbY)*dt;
-  e.kbX*=Math.pow(0.0005,dt);e.kbY*=Math.pow(0.0005,dt);
+  e.kbX*=Math.pow(0.02,dt);e.kbY*=Math.pow(0.02,dt);
   collideCircle(e,e.r*0.8);
   /* 術式・固有技 */
   if(e.skillCd<=0&&e.stun<=0&&d<(e.boss?640:330)){
@@ -6405,8 +6404,7 @@ function startFinalBattle(){
   -(totalBond()>=8?0.1:0);
  const boss=spawnEnemy("sukuna",FINAL_ARENA.cx,FINAL_ARENA.cy-260,
   {quest:true,scale:bScale});
- const _fd=(S.settings&&S.settings.difficulty)||"normal";
- boss.hp=Math.round(boss.hp*(_fd==="extreme"?2.3:_fd==="hard"?2.8:_fd==="easy"?2.0:3.4));boss.maxhp=boss.hp;boss.atk*=1.0;
+ boss.hp=Math.round(boss.hp*3.4);boss.maxhp=boss.hp; /* 難易度差は生成時の EXT_DIFF だけ。通常敵と同じ比率になる */
  boss.finalBoss=true;
  finalState={wave:1,boss,ents:[],retries:0,startedAt:time};
  spawnFinalWave(1);
@@ -8984,20 +8982,22 @@ Object.assign(EXT_DIFF,{
  hard:{name:"ハード",hp:1.45,atk:1.32,reward:2.0},
  extreme:{name:"エクストリーム",hp:1.85,atk:1.68,reward:2.9}});
 const TECH_TUNE8={
- speech:{ce:12,cd:4.2,dmg:1.92},basic:{ce:6,cd:1.4,dmg:1.44},
- nail:{ce:6,cd:1.8,dmg:1.48},boogie:{ce:11,cd:3.8,dmg:2.25},
+ speech:{ce:12,cd:4.2,dmg:1.92},basic:{ce:6,cd:1.4,dmg:1.22},
+ nail:{ce:6,cd:2.0,dmg:1.24},boogie:{ce:11,cd:3.8,dmg:2.25},
  projection:{ce:9,cd:3.1,dmg:2.12},construction:{ce:12,cd:3.6,dmg:2.5},
- ratio:{ce:11,cd:3.1,dmg:2.46},crow:{ce:9,cd:2.9,dmg:2.76},
- ice:{ce:15,cd:4.2,dmg:2.62},shikigami:{ce:13,cd:6.8,dmg:1.52},
- blood:{ce:12,cd:3.7,dmg:2.28},cursedSpirit:{ce:22,cd:8.2,dmg:1.68},
- ao:{ce:16,cd:3.6,dmg:2.08}};
+ ratio:{ce:11,cd:3.4,dmg:2.0},crow:{ce:9,cd:2.9,dmg:2.76},
+ ice:{ce:13,cd:3.8,dmg:3.0},shikigami:{ce:13,cd:6.8,dmg:1.52},
+ blood:{ce:12,cd:3.7,dmg:2.45},cursedSpirit:{ce:22,cd:8.2,dmg:1.68},
+ copy:{ce:16,cd:5.0,dmg:1.9},shrineTech:{ce:20,cd:5.4,dmg:3.4},
+ none:{ce:0,cd:2.3,dmg:1.12},
+ ao:{ce:8,cd:2.6,dmg:4.4}};
 for(const id in TECH_TUNE8)if(TECHS[id])Object.assign(TECHS[id],TECH_TUNE8[id]);
 if(TECHS.speech)TECHS.speech.desc="言葉に呪力を乗せる。拘束と衝撃を両立し、喉への反動は最大出力時だけ重い";
 const _executeSkill8=executeSkill;
 executeSkill=function(id,idx,base,a){
- const mul={speech:1.3,basic:1.2,boogie:1.2,projection:1.16,
-  construction:1.18,ratio:1.24,nail:1.06,crow:1.14,ice:.96,
-  blood:1.12,ao:1.18,copy:.93,shrineTech:.95,
+ const mul={speech:1.3,basic:0.92,boogie:1.3,projection:1.08,
+  construction:1.18,ratio:1.12,nail:0.72,crow:1.0,ice:1.4,
+  blood:1.3,ao:2.2,copy:0.78,shrineTech:1.6,
   cursedSpirit:.96,shikigami:.97}[id]||1;
  return _executeSkill8(id,idx,base*mul,a);};
 
@@ -11464,7 +11464,7 @@ const TECH_TUNE11={
  speech:{ce:8,cd:3.2,dmg:2.2},boogie:{ce:9,cd:3.2,dmg:2.5},
  construction:{ce:10,cd:3.0,dmg:2.8},ice:{ce:12,cd:3.6,dmg:2.9},
  blood:{ce:10,cd:3.2,dmg:2.5},shrineTech:{ce:18,cd:4.6,dmg:2.85},
- ao:{ce:14,cd:3.4,dmg:2.2},ratio:{ce:10,cd:2.8,dmg:2.6},
+ ao:{ce:12,cd:3.1,dmg:2.4},ratio:{ce:10,cd:2.8,dmg:2.6},
  crow:{ce:8,cd:2.6,dmg:2.9},projection:{ce:8,cd:2.8,dmg:2.3},
  basic:{ce:6,cd:1.4,dmg:1.44},nail:{ce:6,cd:1.9,dmg:1.42}};
 for(const id in TECH_TUNE11)if(TECHS[id])Object.assign(TECHS[id],TECH_TUNE11[id]);
@@ -12827,10 +12827,10 @@ st.textContent=`
 @keyframes x6pop{0%{opacity:0;transform:translate(-50%,-50%) rotate(-6deg) scale(2.4)}
  25%{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}
  80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-6deg) scale(1.1)}}
-#x6Look{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
-#x6Look button{padding:4px 8px;font-size:11px;font-weight:900;border:1px solid #4b5f8a;
+.x6Look{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
+.x6Look button{padding:4px 8px;font-size:11px;font-weight:900;border:1px solid #4b5f8a;
  background:#151c2b;color:#cfe0ff}
-#x6Look button.sel{background:#2f6fd0;color:#fff;border-color:#8fc0ff}
+.x6Look button.sel{background:#2f6fd0;color:#fff;border-color:#8fc0ff}
 `;
 document.head.appendChild(st);
 const gameEl=document.getElementById("game");
@@ -13015,13 +13015,7 @@ window.__patchDrawPlayer=function(){
   ctx.beginPath();ctx.arc(0,0,48+p*30,-1.1+p*1.2,1.1+p*1.2);ctx.stroke();ctx.restore();
  }
 };
-function bfChance(){
- let c=0.01;
- if(X5OK){const r=window.X5.rankOf(window.X5.x5.pts);if(r>=3)c+=0.005;if(r>=5)c+=0.005;}
- if(S.domain>=100)c+=0.005;
- if(window.X4&&window.X4.x4.riposteT>0)c+=0.01;
- return Math.min(0.03,c);
-}
+function bfChance(){return critRate();} /* 黒閃率は critRate が唯一の正。後付け抽選はしない */
 function blackFlash(x,y,label){
  stamp.textContent=label||"黒閃";stamp.classList.remove("on");void stamp.offsetWidth;stamp.classList.add("on");
  fl.classList.add("on");setTimeout(()=>fl.classList.remove("on"),70);
@@ -13042,13 +13036,9 @@ function blackFlash(x,y,label){
 }
 const _dmg=damageEnemy;
 damageEnemy=function(e,d,o){
- const el=(o&&o.element)||(typeof dmgContext!=="undefined"&&dmgContext?dmgContext.element:null);
- if(e&&!e.dead&&!e.x4dummy&&!e.x10nest&&d>0&&el!=="dot"&&!(o&&o.crit)&&Math.random()<bfChance()){
+ /* 黒閃の抽選は通常攻撃（doAttack）だけ。ここは決まった時だけ演出を出す */
+ if(e&&!e.dead&&o&&o.blackFlash){
   const heavenly=hasBuff("heavenly");
-  d*=2.5;
-  o=Object.assign({},o||{},{crit:true,critText:heavenly?"急所!":"黒閃!",col:"#ff2b4a",
-   kb:Math.atan2(e.y-player.y,e.x-player.x),kbPow:520,stun:1.0});
-  if(!heavenly)S.blackFlash=(S.blackFlash||0)+1;
   blackFlash(e.x,e.y-e.r,heavenly?"急所":"黒閃");
   if(e.x4Posture!==undefined)e.x4Posture=Math.min(e.boss?150:100,(e.x4Posture||0)+55);
  }
@@ -13122,11 +13112,11 @@ renderMenu=function(){
  S.look=S.look||{};
  const c=document.createElement("div");c.className="card";c.style.margin="6px 0";
  let h="<b>外見</b><div style='font-size:11px;color:#8fa0b8'>術師は高専の制服を着る</div>";
- h+="<div style='font-size:11px;margin-top:4px'>髪型</div><div id='x6Look'>";
+ h+="<div style='font-size:11px;margin-top:4px'>髪型</div><div class='x6Look'>";
  STYLES.forEach(s=>h+="<button data-k='style' data-v='"+s[1]+"' class='"+(S.look.style===s[1]?"sel":"")+"'>"+s[0]+"</button>");
- h+="</div><div style='font-size:11px'>髪色</div><div id='x6Look'>";
+ h+="</div><div style='font-size:11px'>髪色</div><div class='x6Look'>";
  HAIRS.forEach(s=>h+="<button data-k='hair' data-v='"+s[1]+"' class='"+(S.look.hair===s[1]?"sel":"")+"'>"+s[0]+"</button>");
- h+="</div><div style='font-size:11px'>制服</div><div id='x6Look'>";
+ h+="</div><div style='font-size:11px'>制服</div><div class='x6Look'>";
  OUTS.forEach(s=>h+="<button data-k='outfit' data-v='"+s[1]+"' class='"+(S.look.outfit===s[1]?"sel":"")+"'>"+s[0]+"</button>");
  c.innerHTML=h+"</div>";b.appendChild(c);
  c.querySelectorAll("[data-k]").forEach(el=>el.onclick=()=>{
@@ -13159,7 +13149,8 @@ const X4OK=typeof window.X4!=="undefined",X5OK=typeof window.X5!=="undefined";
 
 /* ---------- 技の追加 ---------- */
 const owner={t:["basic","none"],g:["ao"],f:["shikigami"],k:["nail"],n:["ratio"],
- r:["cursedSpirit","copy"],b:["boogie"],s:["speech"]};
+ r:["cursedSpirit"],b:["boogie"],s:["speech"]};
+const ownsMove=t=>(t.own?[t.own]:(owner[t.id[0]]||[])).includes(S.birthTech);
 function castProjectile(x,y,ang,o){
  o=o||{};
  const friendly=o.friendly!==false;
@@ -13185,7 +13176,7 @@ const NEWT=[
     if(k===2)sfx.crit();
    },k*140);}},
  {id:"t6",name:"逕庭拳・極",cost:46,cd:7,range:150,arc:1.8,power:.05,element:"physical",color:"#ffd76a",lvl:10,
-  desc:"遅れて二度炸裂する拳。黒閃率が跳ね上がる。",fx:(t)=>{
+  desc:"遅れて二度炸裂する拳。",fx:(t)=>{
    const a=player.face,px=player.x+Math.cos(a)*60,py=player.y+Math.sin(a)*60;
    ringFx(px,py,"#ffd76a",120);
    for(const e of enemies){ if(e.dead||e.x4dummy)continue;
@@ -13280,14 +13271,50 @@ const NEWT=[
     if(d<200&&Math.abs(angDiff(Math.atan2(e.y-player.y,e.x-player.x),a))<.4)
      damageEnemy(e,playerAtk()*2.0,{crit:true,critText:"7:3!",col:"#8fd4ff",
       kb:a,kbPow:260,stun:1,element:"ratio"});}}},
- {id:"r5",name:"無為転変",cost:36,cd:7,range:150,arc:2.4,power:.05,element:"transfig",color:"#a8ff6a",lvl:7,
-  desc:"触れた敵の輪郭を歪ませ、動きを止める。",fx:(t)=>{
+ {id:"r5",own:"cursedSpirit",name:"極ノ番・うずまき・極",cost:40,cd:8,range:320,arc:.6,power:.05,element:"curse",color:"#a02be5",lvl:7,
+  desc:"取り込んだ呪霊を束ね、渦にして放つ。",fx:(t)=>{
+   const a=player.face;shake=Math.max(shake,11);
+   castProjectile(player.x,player.y,a,{element:"curse",color:"#a02be5",power:2.1,spd:500,r:30,pierce:true,life:1.15});
+   ringFx(player.x,player.y,"#a02be5",130);}},
+ {id:"y5",own:"copy",name:"里香・共闘",cost:38,cd:9,range:220,arc:2.2,power:.05,element:"copy",color:"#ff8ab0",lvl:7,
+  desc:"里香を顕現させ、共に戦う。",fx:(t)=>{
+   summonKind("rika","里香",1.9,16,"#ff8ab0",true);
+   aoeDamage(player.x,player.y,190,playerAtk()*0.9,"#ff8ab0",{stun:0.7,kbPow:300});}},
+ {id:"p5",own:"projection",name:"投射呪法・残像斬",cost:30,cd:6,range:240,arc:.8,power:.05,element:"speed",color:"#ffd76a",lvl:5,
+  desc:"24フレームの残像と共に斬り抜ける。",fx:(t)=>{
+   const a=player.face,sx=player.x,sy=player.y;
+   player.x+=Math.cos(a)*225;player.y+=Math.sin(a)*225;collideCircle(player,15);
+   player.invuln=Math.max(player.invuln,.4);
+   for(let i=0;i<=8;i++)burst(sx+(player.x-sx)*i/8,sy+(player.y-sy)*i/8-20,"#ffd76a",3,40,.35,4);
+   lineDamage(sx,sy,player.x,player.y,40,playerAtk()*1.9,"#ffd76a",{freeze:1.2,stun:1.2,kbPow:260});}},
+ {id:"d5",own:"blood",name:"赤血操術・血刃連射",cost:32,cd:6.5,range:300,arc:.9,power:.05,element:"blood",color:"#c9183a",lvl:6,
+  desc:"血の刃を五連射する。",fx:(t)=>{
    const a=player.face;
-   for(const e of enemies){ if(e.dead||e.x4dummy)continue;
-    if(dist(player,e)-e.r<150&&Math.abs(angDiff(Math.atan2(e.y-player.y,e.x-player.x),a))<1.6){
-     for(let i=0;i<6;i++)setTimeout(()=>burst(e.x+rand(-18,18),e.y-rand(0,40),"#a8ff6a",4,70,.6,5),i*50);
-     damageEnemy(e,playerAtk()*1.2,{col:"#a8ff6a",stun:1.6,element:"transfig"});
-     if(X4OK)window.X4.x4AddPosture(e,60,"hit");}}}},
+   for(let i=0;i<5;i++)castProjectile(player.x,player.y,a+(i-2)*.11,{element:"blood",color:"#c9183a",power:.72,spd:820,r:10,pierce:true,life:.8});
+   sfx.hit();}},
+ {id:"c6",own:"construction",name:"構築・液体金属の槍",cost:34,cd:7,range:230,arc:1.4,power:.05,element:"earth",color:"#c9d2e8",lvl:7,
+  desc:"液体金属の槍を構築して叩きつける。",fx:(t)=>{
+   const a=player.face,tx=player.x+Math.cos(a)*150,ty=player.y+Math.sin(a)*150;
+   ringFx(tx,ty,"#c9d2e8",150);shake=Math.max(shake,9);
+   aoeDamage(tx,ty,155,playerAtk()*1.85,"#c9d2e8",{slow:1.6,kbPow:340});}},
+ {id:"w5",own:"crow",name:"黒鳥操術・神風連撃",cost:30,cd:6,range:420,arc:2.4,power:.05,element:"wind",color:"#8a94b8",lvl:6,
+  desc:"烏に連続で特攻させる。",fx:(t)=>{
+   const targets=enemies.filter(e=>!e.dead&&!e.x4dummy&&dist(player,e)<460).slice(0,4);
+   if(!targets.length){const a=player.face;
+    for(let i=0;i<4;i++)castProjectile(player.x,player.y-40,a+(i-1.5)*.14,{element:"wind",color:"#8a94b8",power:.8,spd:660,r:11,life:.85});return;}
+   for(const e of targets){burst(e.x,e.y-56,"#8a94b8",22,220,.55,5);
+    damageEnemy(e,playerAtk()*1.25,{col:"#8a94b8",kb:player.face,kbPow:240,element:"wind"});}
+   shake=Math.max(shake,7);}},
+ {id:"i5",own:"ice",name:"氷凝呪法・凍結牢",cost:36,cd:8,range:260,arc:1.6,power:.05,element:"ice",color:"#bfefff",lvl:8,
+  desc:"前方一帯を凍てつかせ、敵を閉じ込める。",fx:(t)=>{
+   const a=player.face,tx=player.x+Math.cos(a)*140,ty=player.y+Math.sin(a)*140;
+   ringFx(tx,ty,"#bfefff",180);fxFlash("#bfefff",.2);
+   aoeDamage(tx,ty,185,playerAtk()*1.7,"#bfefff",{freeze:2.6,slow:3,kbPow:160});}},
+ {id:"h5",own:"shrineTech",name:"開・竈",cost:44,cd:9,range:340,arc:.6,power:.05,element:"fire",color:"#ff7a2b",lvl:10,
+  desc:"炎の矢を放ち、焼き尽くす。",fx:(t)=>{
+   const a=player.face;shake=Math.max(shake,12);hitstop=Math.max(hitstop,0.07);
+   castProjectile(player.x,player.y,a,{element:"fire",color:"#ff7a2b",power:2.3,spd:640,r:20,pierce:true,life:1.05});
+   ringFx(player.x,player.y,"#ff7a2b",120);}},
  {id:"b5",name:"不義遊戯",cost:28,cd:8,range:400,arc:7,power:.05,element:"barrier",color:"#ffd76a",lvl:6,
   desc:"敵と位置を入れ替え、背後から打ち抜く。",fx:(t)=>{
    const e=enemies.find(x=>!x.dead&&!x.x4dummy&&dist(player,x)<400);
@@ -13313,12 +13340,14 @@ const NEWT=[
 /* ---------- 技の解禁（自分の生得術式の2ページ目だけ） ---------- */
 const x7={page:0,t:0};
 function page2Moves(){
- return NEWT.filter(t=>(owner[t.id[0]]||[]).includes(S.birthTech)&&(S.techs||[]).includes(t.id));
+ return NEWT.filter(t=>ownsMove(t)&&(S.techs||[]).includes(t.id));
 }
 function grantTechs(){
  if(!Array.isArray(S.techs))S.techs=[];
+ /* 旧セーブに残った他人の術式の2ページ目技を取り除く */
+ S.techs=S.techs.filter(id=>{const t=NEWT.find(x=>x.id===id);return !t||ownsMove(t);});
  for(const t of NEWT){
-  if(!(owner[t.id[0]]||[]).includes(S.birthTech))continue;
+  if(!ownsMove(t))continue;
   if(S.techs.includes(t.id))continue;
   if(S.lv>=t.lvl){
    S.techs.push(t.id);
@@ -14596,20 +14625,7 @@ function cfg(){
 function diff(){ return DIFF[cfg().diff]||DIFF[1]; }
 
 /* ================= 難易度補正 ================= */
-const _dmg=damageEnemy;
-damageEnemy=function(e,d,o){return _dmg(e,d*diff().dmgG,o);};
-const _hurt=hurtPlayer;
-hurtPlayer=function(d,a){
- const r=_hurt(d*diff().dmgT,a);
- if(player.invuln>0&&diff().ifr>1)player.invuln*=diff().ifr;
- return r;
-};
-const _spawn=spawnEnemy;
-spawnEnemy=function(t,x,y,o){
- const e=_spawn(t,x,y,o);
- if(e&&!e.x4dummy){e.maxhp*=diff().hp;e.hp=e.maxhp;}
- return e;
-};
+/* 難易度は設定の EXT_DIFF 一系統だけ。ここでは二重に掛けない（旧セーブの x11.diff は読むだけ） */
 
 /* ================= 照準アシスト ================= */
 const _atk=doAttack;
@@ -14694,9 +14710,7 @@ renderMenu=function(){
  if(!b||menuTab!=="status")return;
  const c=cfg();
  const d=document.createElement("div");d.className="card";d.style.margin="6px 0";
- let h="<b>遊びやすさ</b><br>追加の難易度補正（設定の難易度とは別）：";
- DIFF.forEach((v,i)=>{h+="<button class='tab"+(c.diff===i?" sel":"")+"' data-diff='"+i+"'>"+v.n+"</button>";});
- h+="<br>UI拡大：";
+ let h="<b>遊びやすさ</b><br>UI拡大：";
  [0.85,1,1.15].forEach(v=>{h+="<button class='tab"+(c.scale===v?" sel":"")+"' data-scale='"+v+"'>"
   +Math.round(v*100)+"%</button>";});
  h+="<br>明るさ：";
@@ -14706,7 +14720,6 @@ renderMenu=function(){
   +"<button class='tab"+(c.hints?" sel":"")+"' data-hint='1'>ヒント："+(c.hints?"ON":"OFF")+"</button>"
   +"<br><button class='tab' data-autoeq='1'>おまかせ装備</button>";
  d.innerHTML=h;b.appendChild(d);
- d.querySelectorAll("[data-diff]").forEach(e=>e.onclick=()=>{c.diff=+e.dataset.diff;save();renderMenu();});
  d.querySelectorAll("[data-scale]").forEach(e=>e.onclick=()=>{c.scale=+e.dataset.scale;applyView();save();renderMenu();});
  d.querySelectorAll("[data-bright]").forEach(e=>e.onclick=()=>{c.bright=+e.dataset.bright;applyView();save();renderMenu();});
  d.querySelector("[data-ab]").onclick=()=>{c.autoBuy=c.autoBuy?0:1;save();renderMenu();};
@@ -14898,6 +14911,103 @@ startGame=function(f,t){
  setTimeout(()=>{if(started&&!modalOpen)toast("スワイプで回避／固定で自動照準",3000);},1800);
 };
 window.X12={m};
+})();
+</script>
+
+<!-- ===== 整理：がやがやを消して最小限に ===== -->
+<style id="declutterStyle">
+/* 重複・不要な常時表示を全部消す */
+#helpLine,#soundBtn,#techBar,#moneyText,#titleBadge,#photoBar,#x5Bgm,#x5Style,
+#x6Stamp,#x8Name,#x8Wave,#x8Pg,#x9Save,#x9Ach,
+#xTStamp,#xTRays,#xTLevel,#xTDrop,#x10Nest,#x10Vow,#x11Hint,#x4Tip,
+#comboBadge,#comboRank,#btnGuard,#autoMoveBtn,#ext8PhoneSort,#pinBadge,
+#koganeBubble,#skillCallout11,#x12Lock,#x12Auto,#x12Rot,
+#questTitle{display:none!important}
+/* HUDは小さく半透明に */
+#hud{width:min(240px,46vw)!important;padding:6px 8px!important;opacity:.94}
+#hud .bar{height:11px!important}
+#questBox{max-width:min(340px,52vw)!important;padding:4px 10px!important;opacity:.92}
+#questText{font-size:12px!important}
+#questDist{font-size:10px!important}
+#minimap{width:104px!important;height:78px!important;opacity:.9}
+.iconBtn{opacity:.92}
+/* トーストは小さく短く、画面中央を塞がない */
+#toast{top:15%!important;font-size:clamp(13px,2.6vw,18px)!important;letter-spacing:.06em!important;
+background:rgba(8,9,16,.82);border:1px solid rgba(255,255,255,.25);border-radius:999px;
+padding:6px 16px;max-width:88vw;text-shadow:1px 1px 0 #000!important}
+@media(max-width:640px){#hud{width:48vw!important}#minimap{width:84px!important;height:63px!important}
+#questBox{max-width:48vw!important}}
+/* タッチ操作は必須。見えて押せる大きさで、画面は増やさない */
+body.touch #x8Stick{display:block!important;width:124px!important;height:124px!important;opacity:.92}
+body.touch #x8Atk{display:flex!important;width:88px!important;height:88px!important;right:calc(14px + env(safe-area-inset-right))!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;opacity:.94}
+body.touch #x12Dodge{display:flex!important;width:64px!important;height:64px!important;right:calc(26px + env(safe-area-inset-right))!important;bottom:calc(118px + env(safe-area-inset-bottom))!important;opacity:.94}
+@media(orientation:landscape) and (max-height:620px){
+ body.touch #x8Stick{width:104px!important;height:104px!important}
+ body.touch #x8Atk{width:76px!important;height:76px!important}
+ body.touch #x12Dodge{width:56px!important;height:56px!important;bottom:calc(104px + env(safe-area-inset-bottom))!important}
+ body.touch #x4Guard{width:62px!important;height:62px!important;right:calc(112px + env(safe-area-inset-right))!important}}
+</style>
+<script>
+(function(){
+"use strict";
+/* 通知：大事なものだけ。進捗・実績・称号・気配などの連打通知は消す */
+const _toastD=toast;let lastToastAt=0,lastToastMsg="";
+const ALLOW=/任務完了|LEVEL UP|仕事完了|報酬を受け取|不足|足りない|回復薬がない|まだ習得|セーブ|同行する|同行可能|離脱した|領域展開「|奥義「|再挑戦|クリア|呪具を入手|新しい仕事|マーカー|コガネ|到着|全回復|受注|黒閃|急所|再使用|クールダウン|HPが危険|気配|ゲージ|呪力不足|対象がいない|敵がいない|使えない|満タン|最大\d|必要|失敗|空だ|できない|習得した|設定されていない|はない（|激昂|召喚された|毒に|燃えている|鈍った|無為転変|花畑|伏魔御廚子|宿儺の指|最終フェーズ|弱点ウィンドウ|供花|分身|足を取られ|囲まれた|押し合い|敵の領域|簡易領域|落花|必中|ブレイク|パリィ|仲間になった|入手|発見|調査完了|合成「|縛りを結んだ|難易度|スロット|保存|読み込|ロックオン|自由巡回|第\d波|ボスラッシュ|制覇|全回収|時間切れ|決戦|参戦|開始|完了|自動購入|最良の装備|習得|新技/;
+toast=function(msg,ms){
+ const plain=String(msg).replace(/<[^>]*>/g,"");
+ if(!ALLOW.test(plain))return;
+ const now=Date.now();
+ if(plain===lastToastMsg&&now-lastToastAt<2500)return;
+ lastToastAt=now;lastToastMsg=plain;
+ return _toastD(String(msg).split("<br>")[0],Math.min(ms||1400,2400));};
+/* 浮き文字：ダメージ等の必要な数字だけ。技名・バフ文・コンボ文は消す（技名はバナーで出す） */
+const _floaterD=floater;
+floater=function(x,y,text,col,size){
+ const t=String(text);
+ if(!/^[+\-]?\d/.test(t)&&!/黒閃|急所|弱点|崩し|ブレイク|連携|パリィ|回復|追撃|背後|盾|耐性|必中|押し合い/.test(t))return;
+ const r=_floaterD(x,y,text,col,Math.min(size||15,20));
+ if(floaters.length>24)floaters.splice(0,floaters.length-24);
+ return r;};
+/* 粒子・フラッシュは控えめに（手応えは残す） */
+const _burstD=burst;
+burst=function(x,y,col,n,spd,life,size){
+ const r=_burstD(x,y,col,Math.max(1,Math.ceil(n*0.6)),spd,life,size);
+ if(particles.length>220)particles.splice(0,particles.length-220);
+ return r;};
+const _flashD=fxFlash;
+fxFlash=function(col,alpha){return _flashD(col,Math.min(alpha||.5,.28));};
+/* NPCの吹き出し：近くの相手だけ、たまに */
+if(typeof npcBubble==="function"){
+ const _npcBubbleD=npcBubble;
+ npcBubble=function(n,text,sec){
+  if(!n||typeof player==="undefined"||Math.hypot(n.x-player.x,n.y-player.y)>300)return;
+  const now=Date.now();if(n._bubbleAt&&now-n._bubbleAt<9000)return;n._bubbleAt=now;
+  return _npcBubbleD(n,text,Math.min(sec||2.6,2));};}
+/* メニュー：使うタブだけ残す（状態・編成・購買強化・任務・挑戦・設定） */
+const KEEP_TAB=new Set(["status","party","shop","quest","challenge","settings"]);
+const _renderMenuD=renderMenu;
+renderMenu=function(){
+ if(!KEEP_TAB.has(menuTab))menuTab="status";
+ const r=_renderMenuD();
+ const KEEP_LABEL=new Set(["状態","編成","購買・強化","任務","挑戦","設定"]);
+ const seen=new Set();
+ document.querySelectorAll("#modalBody .tabs .tab").forEach(b=>{
+  const label=b.textContent.trim();
+  if((b.dataset.tab&&!KEEP_TAB.has(b.dataset.tab))||!KEEP_LABEL.has(label)||seen.has(label))b.remove();
+  else seen.add(label);});
+ return r;};
+/* スマホ：仕事・メッセージ・地図・コガネだけ残す */
+const KEEP_APP=new Set(["home","jobs","messages","map","kogane"]);
+const _renderPhoneD=renderPhone;
+renderPhone=function(app){
+ if(app&&!KEEP_APP.has(app)&&!String(app).startsWith("chat:"))app="home";
+ const r=_renderPhoneD(app);
+ document.querySelectorAll("#phoneScreen .phoneApp").forEach(b=>{
+  const a=b.dataset.phone;
+  if(a){if(!KEEP_APP.has(a))b.remove();}
+  else if(!/コガネ/.test(b.textContent))b.remove();});
+ return r;};
+window.JJK_DECLUTTER={keepTabs:[...KEEP_TAB],keepApps:[...KEEP_APP]};
 })();
 </script>
 </body>
